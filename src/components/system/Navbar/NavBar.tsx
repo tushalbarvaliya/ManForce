@@ -1,6 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
 import { CircleUser } from "lucide-react";
-import { DesktopNavbar } from "@/components/system/navbar/desktop-navbar";
 import { MobileSidebar } from "@/components/system/navbar/mobile-sidebar";
 import { setToken } from "@/modules/login/store/auth-slice";
 import { useAppDispatch } from "@/store/store";
@@ -26,8 +25,7 @@ export const NavBar = () => {
 
 	return (
 		<header className="max-h-16 h-full flex items-center gap-4 border-b bg-background px-4 md:px-6">
-			{/* Hide on mobile */}
-			<DesktopNavbar />
+			
 			{/* Shows on mobile */}
 			<MobileSidebar />
 			{/* Right side action buttons, Always on screen */}
