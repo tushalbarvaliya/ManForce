@@ -23,7 +23,7 @@ export const Root = () => (
 							<NavbarGuard>
 								<NavBar />
 							</NavbarGuard>
-							<div className="grow overflow-y-auto px-4 md:px-6">
+							<div className="grow overflow-y-auto px-4 md:px-6 py-4 w-full">
 								<Outlet />
 							</div>
 						</div>

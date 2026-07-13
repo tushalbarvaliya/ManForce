@@ -23,6 +23,7 @@ const InternationalizationIndexLazyRouteImport = createFileRoute(
 const FormIndexLazyRouteImport = createFileRoute('/form/')()
 const ForgotPasswordIndexLazyRouteImport =
   createFileRoute('/forgot-password/')()
+const AuditTrailIndexLazyRouteImport = createFileRoute('/audit-trail/')()
 const AboutIndexLazyRouteImport = createFileRoute('/about/')()
 const PostsPostIdLazyRouteImport = createFileRoute('/posts/$postId')()
 
@@ -66,6 +67,13 @@ const ForgotPasswordIndexLazyRoute = ForgotPasswordIndexLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/forgot-password/index.lazy').then((d) => d.Route),
 )
+const AuditTrailIndexLazyRoute = AuditTrailIndexLazyRouteImport.update({
+  id: '/audit-trail/',
+  path: '/audit-trail/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/audit-trail/index.lazy').then((d) => d.Route),
+)
 const AboutIndexLazyRoute = AboutIndexLazyRouteImport.update({
   id: '/about/',
   path: '/about/',
@@ -87,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
+  '/audit-trail/': typeof AuditTrailIndexLazyRoute
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
@@ -99,6 +108,7 @@ export interface FileRoutesByTo {
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login': typeof LoginIndexRoute
   '/about': typeof AboutIndexLazyRoute
+  '/audit-trail': typeof AuditTrailIndexLazyRoute
   '/forgot-password': typeof ForgotPasswordIndexLazyRoute
   '/form': typeof FormIndexLazyRoute
   '/internationalization': typeof InternationalizationIndexLazyRoute
@@ -112,6 +122,7 @@ export interface FileRoutesById {
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
+  '/audit-trail/': typeof AuditTrailIndexLazyRoute
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '/posts/$postId'
     | '/login/'
     | '/about/'
+    | '/audit-trail/'
     | '/forgot-password/'
     | '/form/'
     | '/internationalization/'
@@ -138,6 +150,7 @@ export interface FileRouteTypes {
     | '/posts/$postId'
     | '/login'
     | '/about'
+    | '/audit-trail'
     | '/forgot-password'
     | '/form'
     | '/internationalization'
@@ -150,6 +163,7 @@ export interface FileRouteTypes {
     | '/posts/$postId'
     | '/login/'
     | '/about/'
+    | '/audit-trail/'
     | '/forgot-password/'
     | '/form/'
     | '/internationalization/'
@@ -163,6 +177,7 @@ export interface RootRouteChildren {
   PostsPostIdLazyRoute: typeof PostsPostIdLazyRoute
   LoginIndexRoute: typeof LoginIndexRoute
   AboutIndexLazyRoute: typeof AboutIndexLazyRoute
+  AuditTrailIndexLazyRoute: typeof AuditTrailIndexLazyRoute
   ForgotPasswordIndexLazyRoute: typeof ForgotPasswordIndexLazyRoute
   FormIndexLazyRoute: typeof FormIndexLazyRoute
   InternationalizationIndexLazyRoute: typeof InternationalizationIndexLazyRoute
@@ -222,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForgotPasswordIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/audit-trail/': {
+      id: '/audit-trail/'
+      path: '/audit-trail'
+      fullPath: '/audit-trail/'
+      preLoaderRoute: typeof AuditTrailIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/about/': {
       id: '/about/'
       path: '/about'
@@ -251,6 +273,7 @@ const rootRouteChildren: RootRouteChildren = {
   PostsPostIdLazyRoute: PostsPostIdLazyRoute,
   LoginIndexRoute: LoginIndexRoute,
   AboutIndexLazyRoute: AboutIndexLazyRoute,
+  AuditTrailIndexLazyRoute: AuditTrailIndexLazyRoute,
   ForgotPasswordIndexLazyRoute: ForgotPasswordIndexLazyRoute,
   FormIndexLazyRoute: FormIndexLazyRoute,
   InternationalizationIndexLazyRoute: InternationalizationIndexLazyRoute,
