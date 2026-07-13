@@ -71,7 +71,7 @@ export function Login() {
 				<Building2 />
 				<h1 className="text-xl font-bold">ManforceWLL</h1>
 			</div>
-			<Card className="max-w-sm w-full">
+			<Card className="max-w-sm w-full shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)]">
 				<CardHeader>
 					<CardTitle className="text-2xl">Welcome back</CardTitle>
 					<CardDescription>

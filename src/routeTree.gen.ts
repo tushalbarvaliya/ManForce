@@ -20,6 +20,8 @@ const InternationalizationIndexLazyRouteImport = createFileRoute(
   '/internationalization/',
 )()
 const FormIndexLazyRouteImport = createFileRoute('/form/')()
+const ForgotPasswordIndexLazyRouteImport =
+  createFileRoute('/forgot-password/')()
 const AboutIndexLazyRouteImport = createFileRoute('/about/')()
 const PostsPostIdLazyRouteImport = createFileRoute('/posts/$postId')()
 
@@ -51,6 +53,13 @@ const FormIndexLazyRoute = FormIndexLazyRouteImport.update({
   path: '/form/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/form/index.lazy').then((d) => d.Route))
+const ForgotPasswordIndexLazyRoute = ForgotPasswordIndexLazyRouteImport.update({
+  id: '/forgot-password/',
+  path: '/forgot-password/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/forgot-password/index.lazy').then((d) => d.Route),
+)
 const AboutIndexLazyRoute = AboutIndexLazyRouteImport.update({
   id: '/about/',
   path: '/about/',
@@ -72,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
+  '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
@@ -82,6 +92,7 @@ export interface FileRoutesByTo {
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login': typeof LoginIndexRoute
   '/about': typeof AboutIndexLazyRoute
+  '/forgot-password': typeof ForgotPasswordIndexLazyRoute
   '/form': typeof FormIndexLazyRoute
   '/internationalization': typeof InternationalizationIndexLazyRoute
   '/posts': typeof PostsIndexLazyRoute
@@ -93,6 +104,7 @@ export interface FileRoutesById {
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
+  '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
@@ -105,6 +117,7 @@ export interface FileRouteTypes {
     | '/posts/$postId'
     | '/login/'
     | '/about/'
+    | '/forgot-password/'
     | '/form/'
     | '/internationalization/'
     | '/posts/'
@@ -115,6 +128,7 @@ export interface FileRouteTypes {
     | '/posts/$postId'
     | '/login'
     | '/about'
+    | '/forgot-password'
     | '/form'
     | '/internationalization'
     | '/posts'
@@ -125,6 +139,7 @@ export interface FileRouteTypes {
     | '/posts/$postId'
     | '/login/'
     | '/about/'
+    | '/forgot-password/'
     | '/form/'
     | '/internationalization/'
     | '/posts/'
@@ -136,6 +151,7 @@ export interface RootRouteChildren {
   PostsPostIdLazyRoute: typeof PostsPostIdLazyRoute
   LoginIndexRoute: typeof LoginIndexRoute
   AboutIndexLazyRoute: typeof AboutIndexLazyRoute
+  ForgotPasswordIndexLazyRoute: typeof ForgotPasswordIndexLazyRoute
   FormIndexLazyRoute: typeof FormIndexLazyRoute
   InternationalizationIndexLazyRoute: typeof InternationalizationIndexLazyRoute
   PostsIndexLazyRoute: typeof PostsIndexLazyRoute
@@ -179,6 +195,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FormIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password/': {
+      id: '/forgot-password/'
+      path: '/forgot-password'
+      fullPath: '/forgot-password/'
+      preLoaderRoute: typeof ForgotPasswordIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/about/': {
       id: '/about/'
       path: '/about'
@@ -208,6 +231,7 @@ const rootRouteChildren: RootRouteChildren = {
   PostsPostIdLazyRoute: PostsPostIdLazyRoute,
   LoginIndexRoute: LoginIndexRoute,
   AboutIndexLazyRoute: AboutIndexLazyRoute,
+  ForgotPasswordIndexLazyRoute: ForgotPasswordIndexLazyRoute,
   FormIndexLazyRoute: FormIndexLazyRoute,
   InternationalizationIndexLazyRoute: InternationalizationIndexLazyRoute,
   PostsIndexLazyRoute: PostsIndexLazyRoute,
