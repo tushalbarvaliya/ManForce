@@ -16,6 +16,7 @@ import { Route as LoginIndexRouteImport } from './routes/login/index'
 
 const SignupIndexLazyRouteImport = createFileRoute('/signup/')()
 const PostsIndexLazyRouteImport = createFileRoute('/posts/')()
+const MfaIndexLazyRouteImport = createFileRoute('/mfa/')()
 const InternationalizationIndexLazyRouteImport = createFileRoute(
   '/internationalization/',
 )()
@@ -40,6 +41,11 @@ const PostsIndexLazyRoute = PostsIndexLazyRouteImport.update({
   path: '/posts/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/posts/index.lazy').then((d) => d.Route))
+const MfaIndexLazyRoute = MfaIndexLazyRouteImport.update({
+  id: '/mfa/',
+  path: '/mfa/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/mfa/index.lazy').then((d) => d.Route))
 const InternationalizationIndexLazyRoute =
   InternationalizationIndexLazyRouteImport.update({
     id: '/internationalization/',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
+  '/mfa/': typeof MfaIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
 }
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordIndexLazyRoute
   '/form': typeof FormIndexLazyRoute
   '/internationalization': typeof InternationalizationIndexLazyRoute
+  '/mfa': typeof MfaIndexLazyRoute
   '/posts': typeof PostsIndexLazyRoute
   '/signup': typeof SignupIndexLazyRoute
 }
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
+  '/mfa/': typeof MfaIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
 }
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/forgot-password/'
     | '/form/'
     | '/internationalization/'
+    | '/mfa/'
     | '/posts/'
     | '/signup/'
   fileRoutesByTo: FileRoutesByTo
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/form'
     | '/internationalization'
+    | '/mfa'
     | '/posts'
     | '/signup'
   id:
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/forgot-password/'
     | '/form/'
     | '/internationalization/'
+    | '/mfa/'
     | '/posts/'
     | '/signup/'
   fileRoutesById: FileRoutesById
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   ForgotPasswordIndexLazyRoute: typeof ForgotPasswordIndexLazyRoute
   FormIndexLazyRoute: typeof FormIndexLazyRoute
   InternationalizationIndexLazyRoute: typeof InternationalizationIndexLazyRoute
+  MfaIndexLazyRoute: typeof MfaIndexLazyRoute
   PostsIndexLazyRoute: typeof PostsIndexLazyRoute
   SignupIndexLazyRoute: typeof SignupIndexLazyRoute
 }
@@ -179,6 +192,13 @@ declare module '@tanstack/react-router' {
       path: '/posts'
       fullPath: '/posts/'
       preLoaderRoute: typeof PostsIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mfa/': {
+      id: '/mfa/'
+      path: '/mfa'
+      fullPath: '/mfa/'
+      preLoaderRoute: typeof MfaIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/internationalization/': {
@@ -234,6 +254,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordIndexLazyRoute: ForgotPasswordIndexLazyRoute,
   FormIndexLazyRoute: FormIndexLazyRoute,
   InternationalizationIndexLazyRoute: InternationalizationIndexLazyRoute,
+  MfaIndexLazyRoute: MfaIndexLazyRoute,
   PostsIndexLazyRoute: PostsIndexLazyRoute,
   SignupIndexLazyRoute: SignupIndexLazyRoute,
 }

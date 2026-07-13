@@ -25,7 +25,7 @@ export const NavBar = () => {
 	};
 
 	return (
-		<header className="max-h-[4rem] h-full flex items-center gap-4 border-b bg-background px-4 md:px-6">
+		<header className="max-h-16 h-full flex items-center gap-4 border-b bg-background px-4 md:px-6">
 			{/* Hide on mobile */}
 			<DesktopNavbar />
 			{/* Shows on mobile */}

@@ -61,7 +61,7 @@ export function Login() {
 	useEffect(() => {
 		if (authApiStatus === API_STATUS.SUCCESS) {
 			dispatch(setAuthApiStatus(API_STATUS.IDLE));
-			navigate({ to: "/" });
+			navigate({ to: "/mfa" });
 		}
 	}, [authApiStatus, navigate, dispatch]);
 
