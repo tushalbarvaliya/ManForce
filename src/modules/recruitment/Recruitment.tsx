@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { CalendarIcon, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { CalendarIcon, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
@@ -435,7 +435,7 @@ function RecruitmentPage() {
 										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
 											Status
 										</TableHead>
-										<TableHead className="text-right text-neutral-500 dark:text-neutral-400 font-medium">
+										<TableHead className="sticky right-0 bg-background text-right text-neutral-500 dark:text-neutral-400 font-medium">
 											Actions
 										</TableHead>
 									</TableRow>
@@ -447,7 +447,7 @@ function RecruitmentPage() {
 											<TableRow
 												key={request.requestNo}
 												className="cursor-pointer border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800/60"
-												onClick={() => setSelectedRequest(request)}
+
 											>
 												<TableCell className="font-medium text-neutral-900 dark:text-neutral-50">
 													{request.requestNo}
@@ -490,10 +490,19 @@ function RecruitmentPage() {
 													<Badge value={request.status} variant="status" />
 												</TableCell>
 												<TableCell
-													className="text-right"
+													className="text-right sticky right-0 bg-background"
 													onClick={(e) => e.stopPropagation()}
 												>
 													<div className="flex items-center justify-end gap-1">
+														<Button
+															variant="ghost"
+															size="icon"
+															className="h-8 w-8 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-50"
+															onClick={() => setSelectedRequest(request)}
+															aria-label={`Edit ${request.requestNo}`}
+														>
+															<Eye className="h-4 w-4" />
+														</Button>
 														<Button
 															variant="ghost"
 															size="icon"
