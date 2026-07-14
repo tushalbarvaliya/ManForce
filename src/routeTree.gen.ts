@@ -14,6 +14,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 
+const WorkersIndexLazyRouteImport = createFileRoute('/workers/')()
 const SignupIndexLazyRouteImport = createFileRoute('/signup/')()
 const RecruitmentIndexLazyRouteImport = createFileRoute('/recruitment/')()
 const PostsIndexLazyRouteImport = createFileRoute('/posts/')()
@@ -34,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkersIndexLazyRoute = WorkersIndexLazyRouteImport.update({
+  id: '/workers/',
+  path: '/workers/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/workers/index.lazy').then((d) => d.Route))
 const SignupIndexLazyRoute = SignupIndexLazyRouteImport.update({
   id: '/signup/',
   path: '/signup/',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/posts/': typeof PostsIndexLazyRoute
   '/recruitment/': typeof RecruitmentIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
+  '/workers/': typeof WorkersIndexLazyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/posts': typeof PostsIndexLazyRoute
   '/recruitment': typeof RecruitmentIndexLazyRoute
   '/signup': typeof SignupIndexLazyRoute
+  '/workers': typeof WorkersIndexLazyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/posts/': typeof PostsIndexLazyRoute
   '/recruitment/': typeof RecruitmentIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
+  '/workers/': typeof WorkersIndexLazyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
     | '/posts/'
     | '/recruitment/'
     | '/signup/'
+    | '/workers/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/posts'
     | '/recruitment'
     | '/signup'
+    | '/workers'
   id:
     | '__root__'
     | '/'
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/posts/'
     | '/recruitment/'
     | '/signup/'
+    | '/workers/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -214,6 +226,7 @@ export interface RootRouteChildren {
   PostsIndexLazyRoute: typeof PostsIndexLazyRoute
   RecruitmentIndexLazyRoute: typeof RecruitmentIndexLazyRoute
   SignupIndexLazyRoute: typeof SignupIndexLazyRoute
+  WorkersIndexLazyRoute: typeof WorkersIndexLazyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -223,6 +236,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workers/': {
+      id: '/workers/'
+      path: '/workers'
+      fullPath: '/workers/'
+      preLoaderRoute: typeof WorkersIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup/': {
@@ -326,6 +346,7 @@ const rootRouteChildren: RootRouteChildren = {
   PostsIndexLazyRoute: PostsIndexLazyRoute,
   RecruitmentIndexLazyRoute: RecruitmentIndexLazyRoute,
   SignupIndexLazyRoute: SignupIndexLazyRoute,
+  WorkersIndexLazyRoute: WorkersIndexLazyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

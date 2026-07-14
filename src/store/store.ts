@@ -2,8 +2,10 @@ import { configureStore } from "@reduxjs/toolkit";
 import { useDispatch, useSelector } from "react-redux";
 import { persistReducer, persistStore } from "redux-persist";
 import storagePkg from "redux-persist/lib/storage";
+
 import { rootReducer } from "./root-reducer";
-const storage = (storagePkg as any).default || storagePkg; 
+
+const storage = (storagePkg as any).default || storagePkg;
 
 const persistConfig = {
 	key: "sf:root",

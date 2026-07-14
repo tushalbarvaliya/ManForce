@@ -394,7 +394,7 @@ function RecruitmentPage() {
 
 						<div className="overflow-x-auto rounded-lg border border-neutral-200 dark:border-neutral-800">
 							<Table>
-								<TableHeader>
+								<TableHeader className="sticky top-0 z-10 bg-background">
 									<TableRow className="hover:bg-transparent border-neutral-200 dark:border-neutral-800">
 										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
 											Request no
