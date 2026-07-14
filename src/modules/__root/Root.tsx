@@ -16,10 +16,11 @@ export const Root = () => (
 				<AuthGuard>
 					<Toaster />
 					<div className="flex h-screen">
-						<aside className="hidden w-64 shrink-0 border-r md:block">
-							<SiderBar />
-						</aside>
-
+						<NavbarGuard>
+							<aside className="hidden w-64 shrink-0 border-r md:block">
+								<SiderBar />
+							</aside>
+						</NavbarGuard>
 						<main className="flex min-w-0 flex-1 flex-col">
 							<NavbarGuard>
 								<NavBar />
