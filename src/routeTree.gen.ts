@@ -17,6 +17,7 @@ import { Route as LoginIndexRouteImport } from './routes/login/index'
 const SignupIndexLazyRouteImport = createFileRoute('/signup/')()
 const RecruitmentIndexLazyRouteImport = createFileRoute('/recruitment/')()
 const PostsIndexLazyRouteImport = createFileRoute('/posts/')()
+const NotificationsIndexLazyRouteImport = createFileRoute('/notifications/')()
 const MfaIndexLazyRouteImport = createFileRoute('/mfa/')()
 const InternationalizationIndexLazyRouteImport = createFileRoute(
   '/internationalization/',
@@ -50,6 +51,13 @@ const PostsIndexLazyRoute = PostsIndexLazyRouteImport.update({
   path: '/posts/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/posts/index.lazy').then((d) => d.Route))
+const NotificationsIndexLazyRoute = NotificationsIndexLazyRouteImport.update({
+  id: '/notifications/',
+  path: '/notifications/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/notifications/index.lazy').then((d) => d.Route),
+)
 const MfaIndexLazyRoute = MfaIndexLazyRouteImport.update({
   id: '/mfa/',
   path: '/mfa/',
@@ -108,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
   '/mfa/': typeof MfaIndexLazyRoute
+  '/notifications/': typeof NotificationsIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
   '/recruitment/': typeof RecruitmentIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
@@ -122,6 +131,7 @@ export interface FileRoutesByTo {
   '/form': typeof FormIndexLazyRoute
   '/internationalization': typeof InternationalizationIndexLazyRoute
   '/mfa': typeof MfaIndexLazyRoute
+  '/notifications': typeof NotificationsIndexLazyRoute
   '/posts': typeof PostsIndexLazyRoute
   '/recruitment': typeof RecruitmentIndexLazyRoute
   '/signup': typeof SignupIndexLazyRoute
@@ -137,6 +147,7 @@ export interface FileRoutesById {
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
   '/mfa/': typeof MfaIndexLazyRoute
+  '/notifications/': typeof NotificationsIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
   '/recruitment/': typeof RecruitmentIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/form/'
     | '/internationalization/'
     | '/mfa/'
+    | '/notifications/'
     | '/posts/'
     | '/recruitment/'
     | '/signup/'
@@ -167,6 +179,7 @@ export interface FileRouteTypes {
     | '/form'
     | '/internationalization'
     | '/mfa'
+    | '/notifications'
     | '/posts'
     | '/recruitment'
     | '/signup'
@@ -181,6 +194,7 @@ export interface FileRouteTypes {
     | '/form/'
     | '/internationalization/'
     | '/mfa/'
+    | '/notifications/'
     | '/posts/'
     | '/recruitment/'
     | '/signup/'
@@ -196,6 +210,7 @@ export interface RootRouteChildren {
   FormIndexLazyRoute: typeof FormIndexLazyRoute
   InternationalizationIndexLazyRoute: typeof InternationalizationIndexLazyRoute
   MfaIndexLazyRoute: typeof MfaIndexLazyRoute
+  NotificationsIndexLazyRoute: typeof NotificationsIndexLazyRoute
   PostsIndexLazyRoute: typeof PostsIndexLazyRoute
   RecruitmentIndexLazyRoute: typeof RecruitmentIndexLazyRoute
   SignupIndexLazyRoute: typeof SignupIndexLazyRoute
@@ -229,6 +244,13 @@ declare module '@tanstack/react-router' {
       path: '/posts'
       fullPath: '/posts/'
       preLoaderRoute: typeof PostsIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications/': {
+      id: '/notifications/'
+      path: '/notifications'
+      fullPath: '/notifications/'
+      preLoaderRoute: typeof NotificationsIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mfa/': {
@@ -300,6 +322,7 @@ const rootRouteChildren: RootRouteChildren = {
   FormIndexLazyRoute: FormIndexLazyRoute,
   InternationalizationIndexLazyRoute: InternationalizationIndexLazyRoute,
   MfaIndexLazyRoute: MfaIndexLazyRoute,
+  NotificationsIndexLazyRoute: NotificationsIndexLazyRoute,
   PostsIndexLazyRoute: PostsIndexLazyRoute,
   RecruitmentIndexLazyRoute: RecruitmentIndexLazyRoute,
   SignupIndexLazyRoute: SignupIndexLazyRoute,

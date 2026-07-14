@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Bell,
   Building2,
   Bus,
   CalendarOff,
@@ -74,6 +75,7 @@ export const navSections: NavSection[] = [
 		label: "Insights",
 		items: [
 			{ label: "Reports", to: "/reports", icon: BarChart3 },
+			{ label: "Notification", to: "/notifications", icon: Bell },
 			{ label: "Documents", to: "/documents", icon: Folder },
 			{ label: "Audit trail", to: "/audit-trail", icon: ShieldPlus },
 			{ label: "Settings", to: "/settings", icon: Settings },
