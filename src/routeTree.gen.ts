@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 
 const SignupIndexLazyRouteImport = createFileRoute('/signup/')()
+const RecruitmentIndexLazyRouteImport = createFileRoute('/recruitment/')()
 const PostsIndexLazyRouteImport = createFileRoute('/posts/')()
 const MfaIndexLazyRouteImport = createFileRoute('/mfa/')()
 const InternationalizationIndexLazyRouteImport = createFileRoute(
@@ -37,6 +38,13 @@ const SignupIndexLazyRoute = SignupIndexLazyRouteImport.update({
   path: '/signup/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/signup/index.lazy').then((d) => d.Route))
+const RecruitmentIndexLazyRoute = RecruitmentIndexLazyRouteImport.update({
+  id: '/recruitment/',
+  path: '/recruitment/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/recruitment/index.lazy').then((d) => d.Route),
+)
 const PostsIndexLazyRoute = PostsIndexLazyRouteImport.update({
   id: '/posts/',
   path: '/posts/',
@@ -101,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/internationalization/': typeof InternationalizationIndexLazyRoute
   '/mfa/': typeof MfaIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
+  '/recruitment/': typeof RecruitmentIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
 }
 export interface FileRoutesByTo {
@@ -114,6 +123,7 @@ export interface FileRoutesByTo {
   '/internationalization': typeof InternationalizationIndexLazyRoute
   '/mfa': typeof MfaIndexLazyRoute
   '/posts': typeof PostsIndexLazyRoute
+  '/recruitment': typeof RecruitmentIndexLazyRoute
   '/signup': typeof SignupIndexLazyRoute
 }
 export interface FileRoutesById {
@@ -128,6 +138,7 @@ export interface FileRoutesById {
   '/internationalization/': typeof InternationalizationIndexLazyRoute
   '/mfa/': typeof MfaIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
+  '/recruitment/': typeof RecruitmentIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
 }
 export interface FileRouteTypes {
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/internationalization/'
     | '/mfa/'
     | '/posts/'
+    | '/recruitment/'
     | '/signup/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -156,6 +168,7 @@ export interface FileRouteTypes {
     | '/internationalization'
     | '/mfa'
     | '/posts'
+    | '/recruitment'
     | '/signup'
   id:
     | '__root__'
@@ -169,6 +182,7 @@ export interface FileRouteTypes {
     | '/internationalization/'
     | '/mfa/'
     | '/posts/'
+    | '/recruitment/'
     | '/signup/'
   fileRoutesById: FileRoutesById
 }
@@ -183,6 +197,7 @@ export interface RootRouteChildren {
   InternationalizationIndexLazyRoute: typeof InternationalizationIndexLazyRoute
   MfaIndexLazyRoute: typeof MfaIndexLazyRoute
   PostsIndexLazyRoute: typeof PostsIndexLazyRoute
+  RecruitmentIndexLazyRoute: typeof RecruitmentIndexLazyRoute
   SignupIndexLazyRoute: typeof SignupIndexLazyRoute
 }
 
@@ -200,6 +215,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup/'
       preLoaderRoute: typeof SignupIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recruitment/': {
+      id: '/recruitment/'
+      path: '/recruitment'
+      fullPath: '/recruitment/'
+      preLoaderRoute: typeof RecruitmentIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/posts/': {
@@ -279,6 +301,7 @@ const rootRouteChildren: RootRouteChildren = {
   InternationalizationIndexLazyRoute: InternationalizationIndexLazyRoute,
   MfaIndexLazyRoute: MfaIndexLazyRoute,
   PostsIndexLazyRoute: PostsIndexLazyRoute,
+  RecruitmentIndexLazyRoute: RecruitmentIndexLazyRoute,
   SignupIndexLazyRoute: SignupIndexLazyRoute,
 }
 export const routeTree = rootRouteImport
