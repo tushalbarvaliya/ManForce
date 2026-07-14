@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { CircleUser } from "lucide-react";
-import { MobileSidebar } from "@/components/system/navbar/mobile-sidebar";
+
 import { setToken } from "@/modules/login/store/auth-slice";
 import { useAppDispatch } from "@/store/store";
 import { Button } from "../../ui/button";
@@ -13,6 +13,7 @@ import {
 	DropdownMenuTrigger,
 } from "../../ui/dropdown-menu";
 import { ModeToggle } from "../../ui/mode-toggle";
+import { MobileSidebar } from "./mobile-sidebar";
 
 export const NavBar = () => {
 	const navigate = useNavigate();
@@ -25,7 +26,6 @@ export const NavBar = () => {
 
 	return (
 		<header className="max-h-16 h-full flex items-center gap-4 border-b bg-background px-4 md:px-6">
-			
 			{/* Shows on mobile */}
 			<MobileSidebar />
 			{/* Right side action buttons, Always on screen */}
