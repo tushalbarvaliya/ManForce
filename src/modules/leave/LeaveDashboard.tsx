@@ -13,6 +13,9 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import NewLeaveRequest from "./NewLeaveRequest";
+import { useAppDispatch } from "@/store/store";
+import { setNewRequestVisibility } from "./store/leave-slice";
 
 // ---------- Types ----------
 type LeaveRequest = {
@@ -102,8 +105,14 @@ const LeaveDashboard = () => {
 		console.log("Reject", id);
 	};
 
+	const dispatch=useAppDispatch()
+	const newRequestButtonHandler=()=>{
+		dispatch(setNewRequestVisibility(true))
+	}
+
 	return (
 		<div className="min-h-screen bg-background space-y-6">
+			<NewLeaveRequest/>
 			{/* ---------------- Summary Cards ---------------- */}
 			<div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 				{summaryCards.map(({ icon: Icon, label, value, sublabel }) => (
@@ -134,7 +143,7 @@ const LeaveDashboard = () => {
 						<h2 className="text-base font-semibold text-foreground">
 							Leave requests — pending
 						</h2>
-						<Button size="sm">
+						<Button size="sm" onClick={()=>newRequestButtonHandler()}>
 							<Plus className="h-4 w-4" />
 							New request
 						</Button>
