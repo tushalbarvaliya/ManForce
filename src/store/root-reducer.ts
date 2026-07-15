@@ -5,6 +5,7 @@ import leaveSlice from "@/modules/leave/store/leave-slice";
 import authSlice from "@/modules/login/store/auth-slice";
 import singlePostSlice from "@/modules/posts/single-post/store/singlePostSlice";
 import postsSlice from "@/modules/posts/store/posts-slice";
+import settingSlice from "@/modules/settings/store/settings-slice";
 import workerSlice from "@/modules/workers/store/worker-slice";
 
 export const rootReducer = combineSlices({
@@ -14,4 +15,5 @@ export const rootReducer = combineSlices({
 	singlePost: singlePostSlice,
 	worker: workerSlice,
 	leave: leaveSlice,
+	settings: settingSlice,
 });
