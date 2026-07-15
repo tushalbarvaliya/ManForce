@@ -20,6 +20,7 @@ const RecruitmentIndexLazyRouteImport = createFileRoute('/recruitment/')()
 const PostsIndexLazyRouteImport = createFileRoute('/posts/')()
 const NotificationsIndexLazyRouteImport = createFileRoute('/notifications/')()
 const MfaIndexLazyRouteImport = createFileRoute('/mfa/')()
+const LeaveIndexLazyRouteImport = createFileRoute('/leave/')()
 const InternationalizationIndexLazyRouteImport = createFileRoute(
   '/internationalization/',
 )()
@@ -69,6 +70,11 @@ const MfaIndexLazyRoute = MfaIndexLazyRouteImport.update({
   path: '/mfa/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/mfa/index.lazy').then((d) => d.Route))
+const LeaveIndexLazyRoute = LeaveIndexLazyRouteImport.update({
+  id: '/leave/',
+  path: '/leave/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/leave/index.lazy').then((d) => d.Route))
 const InternationalizationIndexLazyRoute =
   InternationalizationIndexLazyRouteImport.update({
     id: '/internationalization/',
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
+  '/leave/': typeof LeaveIndexLazyRoute
   '/mfa/': typeof MfaIndexLazyRoute
   '/notifications/': typeof NotificationsIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordIndexLazyRoute
   '/form': typeof FormIndexLazyRoute
   '/internationalization': typeof InternationalizationIndexLazyRoute
+  '/leave': typeof LeaveIndexLazyRoute
   '/mfa': typeof MfaIndexLazyRoute
   '/notifications': typeof NotificationsIndexLazyRoute
   '/posts': typeof PostsIndexLazyRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
+  '/leave/': typeof LeaveIndexLazyRoute
   '/mfa/': typeof MfaIndexLazyRoute
   '/notifications/': typeof NotificationsIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
@@ -172,6 +181,7 @@ export interface FileRouteTypes {
     | '/forgot-password/'
     | '/form/'
     | '/internationalization/'
+    | '/leave/'
     | '/mfa/'
     | '/notifications/'
     | '/posts/'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/form'
     | '/internationalization'
+    | '/leave'
     | '/mfa'
     | '/notifications'
     | '/posts'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/forgot-password/'
     | '/form/'
     | '/internationalization/'
+    | '/leave/'
     | '/mfa/'
     | '/notifications/'
     | '/posts/'
@@ -221,6 +233,7 @@ export interface RootRouteChildren {
   ForgotPasswordIndexLazyRoute: typeof ForgotPasswordIndexLazyRoute
   FormIndexLazyRoute: typeof FormIndexLazyRoute
   InternationalizationIndexLazyRoute: typeof InternationalizationIndexLazyRoute
+  LeaveIndexLazyRoute: typeof LeaveIndexLazyRoute
   MfaIndexLazyRoute: typeof MfaIndexLazyRoute
   NotificationsIndexLazyRoute: typeof NotificationsIndexLazyRoute
   PostsIndexLazyRoute: typeof PostsIndexLazyRoute
@@ -278,6 +291,13 @@ declare module '@tanstack/react-router' {
       path: '/mfa'
       fullPath: '/mfa/'
       preLoaderRoute: typeof MfaIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leave/': {
+      id: '/leave/'
+      path: '/leave'
+      fullPath: '/leave/'
+      preLoaderRoute: typeof LeaveIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/internationalization/': {
@@ -341,6 +361,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordIndexLazyRoute: ForgotPasswordIndexLazyRoute,
   FormIndexLazyRoute: FormIndexLazyRoute,
   InternationalizationIndexLazyRoute: InternationalizationIndexLazyRoute,
+  LeaveIndexLazyRoute: LeaveIndexLazyRoute,
   MfaIndexLazyRoute: MfaIndexLazyRoute,
   NotificationsIndexLazyRoute: NotificationsIndexLazyRoute,
   PostsIndexLazyRoute: PostsIndexLazyRoute,
