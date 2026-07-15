@@ -16,6 +16,7 @@ import { Route as LoginIndexRouteImport } from './routes/login/index'
 
 const WorkersIndexLazyRouteImport = createFileRoute('/workers/')()
 const SignupIndexLazyRouteImport = createFileRoute('/signup/')()
+const SettingsIndexLazyRouteImport = createFileRoute('/settings/')()
 const RecruitmentIndexLazyRouteImport = createFileRoute('/recruitment/')()
 const PostsIndexLazyRouteImport = createFileRoute('/posts/')()
 const NotificationsIndexLazyRouteImport = createFileRoute('/notifications/')()
@@ -46,6 +47,13 @@ const SignupIndexLazyRoute = SignupIndexLazyRouteImport.update({
   path: '/signup/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/signup/index.lazy').then((d) => d.Route))
+const SettingsIndexLazyRoute = SettingsIndexLazyRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/settings/index.lazy').then((d) => d.Route),
+)
 const RecruitmentIndexLazyRoute = RecruitmentIndexLazyRouteImport.update({
   id: '/recruitment/',
   path: '/recruitment/',
@@ -132,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/notifications/': typeof NotificationsIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
   '/recruitment/': typeof RecruitmentIndexLazyRoute
+  '/settings/': typeof SettingsIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
   '/workers/': typeof WorkersIndexLazyRoute
 }
@@ -149,6 +158,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsIndexLazyRoute
   '/posts': typeof PostsIndexLazyRoute
   '/recruitment': typeof RecruitmentIndexLazyRoute
+  '/settings': typeof SettingsIndexLazyRoute
   '/signup': typeof SignupIndexLazyRoute
   '/workers': typeof WorkersIndexLazyRoute
 }
@@ -167,6 +177,7 @@ export interface FileRoutesById {
   '/notifications/': typeof NotificationsIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
   '/recruitment/': typeof RecruitmentIndexLazyRoute
+  '/settings/': typeof SettingsIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
   '/workers/': typeof WorkersIndexLazyRoute
 }
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/notifications/'
     | '/posts/'
     | '/recruitment/'
+    | '/settings/'
     | '/signup/'
     | '/workers/'
   fileRoutesByTo: FileRoutesByTo
@@ -203,6 +215,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/posts'
     | '/recruitment'
+    | '/settings'
     | '/signup'
     | '/workers'
   id:
@@ -220,6 +233,7 @@ export interface FileRouteTypes {
     | '/notifications/'
     | '/posts/'
     | '/recruitment/'
+    | '/settings/'
     | '/signup/'
     | '/workers/'
   fileRoutesById: FileRoutesById
@@ -238,6 +252,7 @@ export interface RootRouteChildren {
   NotificationsIndexLazyRoute: typeof NotificationsIndexLazyRoute
   PostsIndexLazyRoute: typeof PostsIndexLazyRoute
   RecruitmentIndexLazyRoute: typeof RecruitmentIndexLazyRoute
+  SettingsIndexLazyRoute: typeof SettingsIndexLazyRoute
   SignupIndexLazyRoute: typeof SignupIndexLazyRoute
   WorkersIndexLazyRoute: typeof WorkersIndexLazyRoute
 }
@@ -263,6 +278,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup/'
       preLoaderRoute: typeof SignupIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/': {
+      id: '/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recruitment/': {
@@ -366,6 +388,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsIndexLazyRoute: NotificationsIndexLazyRoute,
   PostsIndexLazyRoute: PostsIndexLazyRoute,
   RecruitmentIndexLazyRoute: RecruitmentIndexLazyRoute,
+  SettingsIndexLazyRoute: SettingsIndexLazyRoute,
   SignupIndexLazyRoute: SignupIndexLazyRoute,
   WorkersIndexLazyRoute: WorkersIndexLazyRoute,
 }
