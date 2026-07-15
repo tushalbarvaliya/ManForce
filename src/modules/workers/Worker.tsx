@@ -50,8 +50,8 @@ const Worker = () => {
 		<div>
 			<AddWorker />
 			<ViewWorker item={selectedItem} />
-			<DeleteWorker />
-			<EditWorker />
+			<DeleteWorker item={selectedItem}/>
+			<EditWorker item={selectedItem}/>
 			<Card>
 				<CardHeader>
 					<CardTitle>Workers</CardTitle>

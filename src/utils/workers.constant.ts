@@ -57,7 +57,7 @@ export const workerData: WorkDataType[] = [
 			specialization: ["none"],
 			availability: "full-time",
 			company: "none",
-			jobTitle: "none",
+			jobTitle: "senior frontend developer",
 			cv: "base64 String to download CV",
 			status: "Active",
 		},
