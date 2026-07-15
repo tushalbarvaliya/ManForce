@@ -9,7 +9,7 @@ const initialState: LeaveSliceState = {
 };
 
 export const leaveSlice = createSlice({
-	name: "worker",
+	name: "leaveSlice",
 	initialState,
 	reducers: {
 		setNewRequestVisibility: (state, action: PayloadAction<boolean>) => {

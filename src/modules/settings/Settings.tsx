@@ -10,20 +10,16 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { useAppDispatch } from "@/store/store";
+import { useAppDispatch, useAppSelector } from "@/store/store";
 import LeaveTypeModel from "./LeaveTypeModel";
 import { setSettingsLeaveTypeVisibility } from "./store/settings-slice";
 
-const LeaveTypeList = [
-	{ type: "NF", description: "This leave for national Holiday" },
-	{ type: "GF", description: "This leave for national Holiday" },
-	{ type: "BF", description: "This leave for national Holiday" },
-	{ type: "NH", description: "This leave for national Holiday" },
-];
+
 
 const Settings = () => {
 	const dispatch = useAppDispatch();
 	const LeaveEditHandler = () => dispatch(setSettingsLeaveTypeVisibility(true));
+	const LeaveTypeList = useAppSelector((state)=>state.MockData.LeaveTypeList)
 	return (
 		<>
 			<LeaveTypeModel />

@@ -1,6 +1,7 @@
 import { combineSlices } from "@reduxjs/toolkit";
 
 import sidebarSlice from "@/components/system/navbar/store/sidebar-slice";
+import MockData from "@/mock/store/leave-type-slice";
 import leaveSlice from "@/modules/leave/store/leave-slice";
 import authSlice from "@/modules/login/store/auth-slice";
 import singlePostSlice from "@/modules/posts/single-post/store/singlePostSlice";
@@ -16,4 +17,5 @@ export const rootReducer = combineSlices({
 	worker: workerSlice,
 	leave: leaveSlice,
 	settings: settingSlice,
+	MockData:MockData,
 });

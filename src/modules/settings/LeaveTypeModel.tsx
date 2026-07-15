@@ -22,18 +22,10 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { updateList } from "@/mock/store/leave-type-slice";
 import { useAppDispatch, useAppSelector } from "@/store/store";
 import { setSettingsLeaveTypeVisibility } from "./store/settings-slice";
 
-// ---------- Mock Data ----------
-const initialLeaveTypes = [
-	{ type: "NF", description: "This leave for national Holiday" },
-	{ type: "GF", description: "This leave for national Holiday" },
-	{ type: "BF", description: "This leave for national Holiday" },
-	{ type: "NH", description: "This leave for national Holiday" },
-];
-
-// ---------- Validation Schema ----------
 const leaveTypeSchema = z.object({
 	type: z
 		.string()
@@ -51,6 +43,9 @@ type LeaveTypesFormValues = z.infer<typeof leaveTypesFormSchema>;
 
 const LeaveTypeModel = () => {
 	const open = useAppSelector((state) => state.settings.isLeaveTypeOpen);
+	const initialLeaveTypes = useAppSelector(
+		(state) => state.MockData.LeaveTypeList,
+	);
 	const dispatch = useAppDispatch();
 
 	const onOpenChangeHandler = (nextOpen: boolean) => {
@@ -75,10 +70,11 @@ const LeaveTypeModel = () => {
 		if (open) {
 			form.reset({ leaveTypes: initialLeaveTypes });
 		}
-	}, [open, form]);
+	}, [open, form, initialLeaveTypes]);
 
 	const onSubmit = (values: LeaveTypesFormValues) => {
 		console.log("Updated leave types:", values.leaveTypes);
+		dispatch(updateList(values.leaveTypes));
 		onOpenChangeHandler(false);
 	};
 
