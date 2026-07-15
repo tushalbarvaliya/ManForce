@@ -1,11 +1,11 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAppDispatch, useAppSelector } from "@/store/store";
-import { setAddworkerVisibility } from "./store/worker-slice";
+import { setAddWorkerVisibility } from "./store/worker-slice";
 
 const AddWorker = () => {
 	const open = useAppSelector((state) => state.worker.isAddOpen);
 	const dispatch = useAppDispatch();
-	const onCloseHandler = () => dispatch(setAddworkerVisibility(false));
+	const onCloseHandler = () => dispatch(setAddWorkerVisibility(false));
 	return (
 		<Dialog open={open} onOpenChange={() => onCloseHandler()}>
 			<DialogContent>

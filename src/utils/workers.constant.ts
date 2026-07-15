@@ -1,4 +1,4 @@
-type WorkDataType = {
+export type WorkDataType = {
 	id: number | string;
 	personalInfo: {
 		firstName: string;

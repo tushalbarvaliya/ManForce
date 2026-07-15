@@ -1,4 +1,5 @@
 import { Download, Eye, Pen, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -25,18 +26,32 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { useAppDispatch, useAppSelector } from "@/store/store";
-import { workerData } from "@/utils/workers.constant";
+import { useAppDispatch } from "@/store/store";
+import { type WorkDataType, workerData } from "@/utils/workers.constant";
 import AddWorker from "./AddWorker";
-import { setAddworkerVisibility } from "./store/worker-slice";
+import DeleteWorker from "./DeleteWorker";
+import EditWorker from "./EditWorker";
+import {
+	setAddWorkerVisibility,
+	setDeleteWorkerVisibility,
+	setEditWorkerVisibility,
+	setViewWorkerVisibility,
+} from "./store/worker-slice";
+import ViewWorker from "./ViewWorker";
 
 const Worker = () => {
-	const open = useAppSelector((state) => state.worker.isAddOpen);
 	const dispatch = useAppDispatch();
-	const onAddButtonClick = () => dispatch(setAddworkerVisibility(true));
+	const [selectedItem, setSelectedItem] = useState<WorkDataType | null>(null);
+	const onAddButtonClick = () => dispatch(setAddWorkerVisibility(true));
+	const onViewButtonClick = () => dispatch(setViewWorkerVisibility(true));
+	const onEditButtonClick = () => dispatch(setEditWorkerVisibility(true));
+	const onDeleteButtonClick = () => dispatch(setDeleteWorkerVisibility(true));
 	return (
 		<div>
 			<AddWorker />
+			<ViewWorker item={selectedItem} />
+			<DeleteWorker />
+			<EditWorker />
 			<Card>
 				<CardHeader>
 					<CardTitle>Workers</CardTitle>
@@ -102,6 +117,10 @@ const Worker = () => {
 											variant="ghost"
 											size="icon"
 											className="h-8 w-8 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-50"
+											onClick={() => {
+												setSelectedItem(item);
+												onViewButtonClick();
+											}}
 										>
 											<Eye />
 										</Button>
@@ -109,6 +128,10 @@ const Worker = () => {
 											variant="ghost"
 											size="icon"
 											className="h-8 w-8 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-50"
+											onClick={() => {
+												setSelectedItem(item);
+												onEditButtonClick();
+											}}
 										>
 											<Pen />
 										</Button>
@@ -116,6 +139,10 @@ const Worker = () => {
 											variant="ghost"
 											size="icon"
 											className="h-8 w-8 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-50"
+											onClick={() => {
+												setSelectedItem(item);
+												onDeleteButtonClick();
+											}}
 										>
 											<Trash2 className="text-red-500" />
 										</Button>
