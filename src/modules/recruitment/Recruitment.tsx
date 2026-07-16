@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
 	Card,
-	CardAction,
 	CardContent,
 	CardDescription,
 	CardHeader,
@@ -18,7 +17,6 @@ import {
 import {
 	Dialog,
 	DialogContent,
-	DialogDescription,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
@@ -119,27 +117,21 @@ const clients = [
 ];
 
 const priorityBadge: Record<string, string> = {
-	Critical:
-		"bg-neutral-900 text-neutral-50 border-neutral-900 dark:bg-neutral-50 dark:text-neutral-900 dark:border-neutral-50",
-	High: "bg-neutral-700 text-neutral-50 border-neutral-700 dark:bg-neutral-300 dark:text-neutral-900 dark:border-neutral-300",
-	Medium:
-		"bg-neutral-200 text-neutral-800 border-neutral-300 dark:bg-neutral-700 dark:text-neutral-100 dark:border-neutral-600",
-	Low: "bg-transparent text-neutral-500 border-neutral-300 dark:text-neutral-400 dark:border-neutral-700",
+	Critical: "bg-destructive text-destructive-foreground border-destructive",
+	High: "bg-accent text-accent-foreground border-accent",
+	Medium: "bg-secondary text-secondary-foreground border-secondary",
+	Low: "bg-transparent text-muted-foreground border-border",
 };
 
 const statusBadge: Record<string, string> = {
-	Draft:
-		"bg-transparent text-neutral-500 border-dashed border-neutral-300 dark:text-neutral-400 dark:border-neutral-700",
+	Draft: "bg-transparent text-muted-foreground border-dashed border-border",
 	"Pending Approval":
-		"bg-neutral-100 text-neutral-700 border-neutral-300 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-600",
-	Approved:
-		"bg-neutral-200 text-neutral-900 border-neutral-400 dark:bg-neutral-700 dark:text-neutral-50 dark:border-neutral-500",
-	"Recruitment Started":
-		"bg-neutral-800 text-neutral-50 border-neutral-800 dark:bg-neutral-200 dark:text-neutral-900 dark:border-neutral-200",
-	Closed:
-		"bg-neutral-900 text-neutral-50 border-neutral-900 dark:bg-neutral-50 dark:text-neutral-900 dark:border-neutral-50",
+		"bg-chart-2/15 text-chart-2 border-chart-2/40 dark:text-chart-2",
+	Approved: "bg-chart-4/15 text-chart-4 border-chart-4/40 dark:text-chart-4",
+	"Recruitment Started": "bg-primary text-primary-foreground border-primary",
+	Closed: "bg-foreground text-background border-foreground",
 	Cancelled:
-		"bg-transparent text-neutral-400 border-neutral-200 line-through dark:text-neutral-600 dark:border-neutral-800",
+		"bg-transparent text-muted-foreground/60 border-border line-through",
 };
 
 function Badge({
@@ -154,7 +146,7 @@ function Badge({
 			? priorityBadge[value]
 			: variant === "status"
 				? statusBadge[value]
-				: "bg-transparent text-neutral-600 border-neutral-300 dark:text-neutral-400 dark:border-neutral-700";
+				: "bg-transparent text-muted-foreground border-border";
 
 	return (
 		<span
@@ -172,8 +164,8 @@ function RecruitmentPage() {
 	const [search, setSearch] = useState("");
 	const [recruitmentType, setRecruitmentType] = useState("all");
 	const [status, setStatus] = useState("all");
-	const [priority, setPriority] = useState("all");
-	const [gate, setGate] = useState("all");
+	const [priority] = useState("all");
+	const [gate] = useState("all");
 	const [open, setOpen] = useState(false);
 
 	const [requests, setRequests] =
@@ -186,9 +178,11 @@ function RecruitmentPage() {
 		null,
 	);
 
-	const [deleteRequest, setDeleteRequest] = useState<RecruitmentRequest | null>(
-		null,
-	);
+	const handleDeleteRequest = (request: RecruitmentRequest) => {
+		setRequests((prev) =>
+			prev.filter((item) => item.requestNo !== request.requestNo),
+		);
+	};
 
 	const handleAddRecruitment = (data: RecruitmentFormValues) => {
 		console.log(data);
@@ -230,18 +224,6 @@ function RecruitmentPage() {
 		setEditRequest(null);
 	};
 
-	const handleConfirmDelete = () => {
-		if (!deleteRequest) return;
-
-		setRequests((prev) =>
-			prev.filter((item) => item.requestNo !== deleteRequest.requestNo),
-		);
-
-		// API call (delete)
-
-		setDeleteRequest(null);
-	};
-
 	const filteredRecruitments = useMemo(() => {
 		return requests.filter((item) => {
 			const searchText = search.toLowerCase();
@@ -274,13 +256,57 @@ function RecruitmentPage() {
 	}, [requests, search, recruitmentType, status, priority, gate]);
 
 	return (
-		<div className="min-h-screen bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-50 transition-colors duration-200">
-			<div className="mx-auto max-w-350 p-6">
+		<div className="min-h-screen bg-background text-foreground transition-colors duration-200">
+			<div className="mx-auto max-w-375">
 				<AddRecruitmentDialog
 					open={open}
 					onOpenChange={setOpen}
 					onSubmit={handleAddRecruitment}
 				/>
+
+				<div className="grid gap-4 md:grid-cols-3 mb-6">
+					<Card className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm">
+						<CardTitle className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+							Total requests
+						</CardTitle>
+						<p className="mt-3 text-3xl font-semibold text-foreground">
+							{requests.length}
+						</p>
+						<p className="mt-2 text-sm text-muted-foreground">
+							All recruitment requests currently in the system.
+						</p>
+					</Card>
+
+					<Card className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm">
+						<CardTitle className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+							Open opportunities
+						</CardTitle>
+						<p className="mt-3 text-3xl font-semibold text-foreground">
+							{
+								requests.filter((item) => item.status === "Recruitment Started")
+									.length
+							}
+						</p>
+						<p className="mt-2 text-sm text-muted-foreground">
+							Requests that are actively recruiting.
+						</p>
+					</Card>
+
+					<Card className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm">
+						<CardTitle className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+							Pending approvals
+						</CardTitle>
+						<p className="mt-3 text-3xl font-semibold text-foreground">
+							{
+								requests.filter((item) => item.status === "Pending Approval")
+									.length
+							}
+						</p>
+						<p className="mt-2 text-sm text-muted-foreground">
+							Requests waiting for approval from stakeholders.
+						</p>
+					</Card>
+				</div>
 
 				{editRequest && (
 					<RecruitmentFormDialog
@@ -293,67 +319,66 @@ function RecruitmentPage() {
 					/>
 				)}
 
-				<Card className="border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
-					<CardHeader className="border-b border-neutral-200 dark:border-neutral-800 pb-4">
-						<div className="flex items-center gap-3">
-							<CardTitle className="text-xl font-semibold tracking-tight">
-								Recruitment
-							</CardTitle>
-							<span className="rounded-full border border-neutral-300 dark:border-neutral-700 px-2 py-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-								{filteredRecruitments.length} requests
-							</span>
+				<Card className="rounded-4xl border border-border bg-card shadow-sm">
+					<CardHeader className="border-b border-border pb-4">
+						<div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+							<div>
+								<CardTitle className="text-2xl font-semibold tracking-tight">
+									Recruitment requests
+								</CardTitle>
+								<CardDescription>
+									Manage client requests across stages and deadlines.
+								</CardDescription>
+							</div>
+							<div className="flex flex-wrap gap-2">
+								<Button
+									onClick={() => setOpen(true)}
+									className="bg-primary text-primary-foreground hover:bg-primary/90"
+								>
+									<Plus className="mr-2 h-4 w-4" />
+									New request
+								</Button>
+								<Button variant="outline">Export</Button>
+							</div>
 						</div>
-						<CardDescription>Handle client requests quickly and efficiently</CardDescription>
-						<CardAction className="flex items-center gap-2">
-							<Button
-								onClick={() => setOpen(true)}
-								className="bg-neutral-900 text-neutral-50 hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
-							>
-								<Plus className="mr-2 h-4 w-4" />
-								Add recruitment request
-							</Button>
-							<Button>Export</Button>
-						</CardAction>
+						<div className="text-sm text-muted-foreground">
+							{filteredRecruitments.length} results shown
+						</div>
 					</CardHeader>
 
-					<CardContent className="space-y-4 pt-1">
-						<div className="flex flex-wrap gap-2">
-							<div className="relative flex-1 min-w-55">
-								<Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+					<CardContent className="space-y-5 pt-1">
+						<div className="grid gap-3 xl:grid-cols-[1.7fr_220px_220px]">
+							<div className="relative min-w-0">
+								<Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 								<Input
-									placeholder="Search requests..."
-									className="pl-9 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 focus-visible:ring-neutral-400"
+									placeholder="Search recruitment requests..."
 									value={search}
 									onChange={(e) => setSearch(e.target.value)}
+									className="pl-9"
 								/>
 							</div>
 
 							<Select
-								defaultValue="all"
 								value={recruitmentType}
 								onValueChange={setRecruitmentType}
 							>
-								<SelectTrigger className="w-45 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950">
+								<SelectTrigger className="w-full">
 									<SelectValue placeholder="Type" />
 								</SelectTrigger>
 								<SelectContent>
-									<SelectItem value="all">All type</SelectItem>
+									<SelectItem value="all">All types</SelectItem>
 									<SelectItem value="Local">Local</SelectItem>
 									<SelectItem value="Overseas">Overseas</SelectItem>
 									<SelectItem value="Redeployment">Redeployment</SelectItem>
 								</SelectContent>
 							</Select>
 
-							<Select
-								defaultValue="all"
-								value={status}
-								onValueChange={setStatus}
-							>
-								<SelectTrigger className="w-45 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950">
+							<Select value={status} onValueChange={setStatus}>
+								<SelectTrigger className="w-full">
 									<SelectValue placeholder="Status" />
 								</SelectTrigger>
 								<SelectContent>
-									<SelectItem value="all">All status</SelectItem>
+									<SelectItem value="all">All statuses</SelectItem>
 									<SelectItem value="Approved">Approved</SelectItem>
 									<SelectItem value="Recruitment Started">
 										Recruitment started
@@ -366,76 +391,26 @@ function RecruitmentPage() {
 									<SelectItem value="Cancelled">Cancelled</SelectItem>
 								</SelectContent>
 							</Select>
-
-							<Select value={priority} onValueChange={setPriority}>
-								<SelectTrigger className="w-40 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950">
-									<SelectValue placeholder="Priority" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="all">All priority</SelectItem>
-									<SelectItem value="Critical">Critical</SelectItem>
-									<SelectItem value="High">High</SelectItem>
-									<SelectItem value="Medium">Medium</SelectItem>
-									<SelectItem value="Low">Low</SelectItem>
-								</SelectContent>
-							</Select>
-
-							<Select value={gate} onValueChange={setGate}>
-								<SelectTrigger className="w-40 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950">
-									<SelectValue placeholder="Gate" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="all">All gates</SelectItem>
-									<SelectItem value="Gate 1">Gate 1</SelectItem>
-									<SelectItem value="Gate 2">Gate 2</SelectItem>
-								</SelectContent>
-							</Select>
 						</div>
 
-						<div className="overflow-x-auto rounded-lg border border-neutral-200 dark:border-neutral-800">
-							<Table>
-								<TableHeader className="sticky top-0 z-10 bg-background">
-									<TableRow className="hover:bg-transparent border-neutral-200 dark:border-neutral-800">
-										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
-											Request no
-										</TableHead>
-										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
-											Title
-										</TableHead>
-										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
-											Client
-										</TableHead>
-										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
-											Project
-										</TableHead>
-										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
-											Job category
-										</TableHead>
-										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
-											Department
-										</TableHead>
-										<TableHead className="text-center text-neutral-500 dark:text-neutral-400 font-medium">
-											Required
-										</TableHead>
-										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
-											Type
-										</TableHead>
-										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
-											Gate
-										</TableHead>
-										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
-											Priority
-										</TableHead>
-										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
-											Expected joining
-										</TableHead>
-										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
-											Requested by
-										</TableHead>
-										<TableHead className="text-neutral-500 dark:text-neutral-400 font-medium">
-											Status
-										</TableHead>
-										<TableHead className="sticky right-0 bg-background text-right text-neutral-500 dark:text-neutral-400 font-medium">
+						<div className="overflow-x-auto rounded-3xl border border-border bg-background">
+							<Table className="min-w-300">
+								<TableHeader className="bg-muted/60">
+									<TableRow>
+										<TableHead>Request no</TableHead>
+										<TableHead>Title</TableHead>
+										<TableHead>Client</TableHead>
+										<TableHead>Project</TableHead>
+										<TableHead>Job category</TableHead>
+										<TableHead>Department</TableHead>
+										<TableHead className="text-center">Required</TableHead>
+										<TableHead>Type</TableHead>
+										<TableHead>Gate</TableHead>
+										<TableHead>Priority</TableHead>
+										<TableHead>Expected joining</TableHead>
+										<TableHead>Requested by</TableHead>
+										<TableHead>Status</TableHead>
+										<TableHead className="sticky right-0 bg-muted/60 text-right">
 											Actions
 										</TableHead>
 									</TableRow>
@@ -446,23 +421,22 @@ function RecruitmentPage() {
 										filteredRecruitments.map((request) => (
 											<TableRow
 												key={request.requestNo}
-												className="cursor-pointer border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800/60"
-
+												className="cursor-pointer border-border hover:bg-muted"
 											>
-												<TableCell className="font-medium text-neutral-900 dark:text-neutral-50">
+												<TableCell className="font-medium text-foreground">
 													{request.requestNo}
 												</TableCell>
 												<TableCell>{request.title}</TableCell>
-												<TableCell className="text-neutral-600 dark:text-neutral-400">
+												<TableCell className="text-muted-foreground">
 													{request.client}
 												</TableCell>
-												<TableCell className="text-neutral-600 dark:text-neutral-400">
+												<TableCell className="text-muted-foreground">
 													{request.project}
 												</TableCell>
-												<TableCell className="text-neutral-600 dark:text-neutral-400">
+												<TableCell className="text-muted-foreground">
 													{request.jobCategory}
 												</TableCell>
-												<TableCell className="text-neutral-600 dark:text-neutral-400">
+												<TableCell className="text-muted-foreground">
 													{request.department}
 												</TableCell>
 												<TableCell className="text-center tabular-nums">
@@ -474,39 +448,39 @@ function RecruitmentPage() {
 														variant="outline"
 													/>
 												</TableCell>
-												<TableCell className="text-neutral-600 dark:text-neutral-400">
+												<TableCell className="text-muted-foreground">
 													{request.gate}
 												</TableCell>
 												<TableCell>
 													<Badge value={request.priority} variant="priority" />
 												</TableCell>
-												<TableCell className="text-neutral-600 dark:text-neutral-400 tabular-nums">
+												<TableCell className="text-muted-foreground tabular-nums">
 													{request.expectedJoiningDate}
 												</TableCell>
-												<TableCell className="text-neutral-600 dark:text-neutral-400">
+												<TableCell className="text-muted-foreground">
 													{request.requestedBy}
 												</TableCell>
 												<TableCell>
 													<Badge value={request.status} variant="status" />
 												</TableCell>
 												<TableCell
-													className="text-right sticky right-0 bg-background"
+													className="text-right sticky right-0 bg-muted/60"
 													onClick={(e) => e.stopPropagation()}
 												>
 													<div className="flex items-center justify-end gap-1">
 														<Button
 															variant="ghost"
 															size="icon"
-															className="h-8 w-8 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-50"
+															className="h-8 w-8 text-muted-foreground hover:text-foreground"
 															onClick={() => setSelectedRequest(request)}
-															aria-label={`Edit ${request.requestNo}`}
+															aria-label={`View ${request.requestNo}`}
 														>
 															<Eye className="h-4 w-4" />
 														</Button>
 														<Button
 															variant="ghost"
 															size="icon"
-															className="h-8 w-8 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-50"
+															className="h-8 w-8 text-muted-foreground hover:text-foreground"
 															onClick={() => setEditRequest(request)}
 															aria-label={`Edit ${request.requestNo}`}
 														>
@@ -515,8 +489,8 @@ function RecruitmentPage() {
 														<Button
 															variant="ghost"
 															size="icon"
-															className="h-8 w-8 text-neutral-500 hover:text-red-600 dark:text-neutral-400 dark:hover:text-red-500"
-															onClick={() => setDeleteRequest(request)}
+															className="h-8 w-8 text-muted-foreground hover:text-destructive"
+															onClick={() => handleDeleteRequest(request)}
 															aria-label={`Delete ${request.requestNo}`}
 														>
 															<Trash2 className="h-4 w-4" />
@@ -529,7 +503,7 @@ function RecruitmentPage() {
 										<TableRow className="hover:bg-transparent">
 											<TableCell
 												colSpan={14}
-												className="h-32 text-center text-neutral-400 dark:text-neutral-600"
+												className="h-32 text-center text-muted-foreground/60"
 											>
 												No recruitment requests found.
 											</TableCell>
@@ -545,7 +519,7 @@ function RecruitmentPage() {
 					open={!!selectedRequest}
 					onOpenChange={(open) => !open && setSelectedRequest(null)}
 				>
-					<DialogContent className="max-w-2xl border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
+					<DialogContent className="max-w-2xl border-border bg-card">
 						<DialogHeader>
 							<DialogTitle className="text-lg font-semibold">
 								Recruitment request details
@@ -596,7 +570,7 @@ function RecruitmentPage() {
 								/>
 
 								{selectedRequest.rejectionReason && (
-									<div className="col-span-2 border-t border-neutral-200 dark:border-neutral-800 pt-4">
+									<div className="col-span-2 border-t border-border pt-4">
 										<Detail
 											label="Rejection reason"
 											value={selectedRequest.rejectionReason}
@@ -607,47 +581,6 @@ function RecruitmentPage() {
 						)}
 					</DialogContent>
 				</Dialog>
-
-				{/* Delete confirmation dialog */}
-				<Dialog
-					open={!!deleteRequest}
-					onOpenChange={(open) => !open && setDeleteRequest(null)}
-				>
-					<DialogContent className="max-w-md border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-						<DialogHeader>
-							<DialogTitle className="text-lg font-semibold">
-								Delete recruitment request
-							</DialogTitle>
-							<DialogDescription className="text-neutral-500 dark:text-neutral-400">
-								Are you sure you want to delete request{" "}
-								<span className="font-medium text-neutral-900 dark:text-neutral-50">
-									{deleteRequest?.requestNo}
-								</span>{" "}
-								{deleteRequest?.title ? `(${deleteRequest.title})` : ""}? This
-								action cannot be undone.
-							</DialogDescription>
-						</DialogHeader>
-
-						<DialogFooter>
-							<Button
-								type="button"
-								variant="outline"
-								className="border-neutral-300 dark:border-neutral-700"
-								onClick={() => setDeleteRequest(null)}
-							>
-								Cancel
-							</Button>
-							<Button
-								type="button"
-								onClick={handleConfirmDelete}
-								className="bg-red-600 text-neutral-50 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-500"
-							>
-								<Trash2 className="mr-2 h-4 w-4" />
-								Delete
-							</Button>
-						</DialogFooter>
-					</DialogContent>
-				</Dialog>
 			</div>
 		</div>
 	);
@@ -656,12 +589,10 @@ function RecruitmentPage() {
 function Detail({ label, value }: { label: string; value: React.ReactNode }) {
 	return (
 		<div>
-			<p className="text-neutral-400 dark:text-neutral-500 text-xs uppercase tracking-wide">
+			<p className="text-muted-foreground/60 text-xs uppercase tracking-wide">
 				{label}
 			</p>
-			<p className="font-medium text-neutral-900 dark:text-neutral-50 mt-0.5">
-				{value}
-			</p>
+			<p className="font-medium text-foreground mt-0.5">{value}</p>
 		</div>
 	);
 }
@@ -708,15 +639,14 @@ export function RecruitmentFormDialog({
 		onOpenChange(false);
 	};
 
-	const fieldClass =
-		"h-10 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950";
+	const fieldClass = "h-10 border-border bg-muted";
 	const labelClass =
-		"text-xs font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-500";
+		"text-xs font-medium uppercase tracking-wide text-muted-foreground";
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-2xl gap-0 border-neutral-200 p-0 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-				<DialogHeader className="border-b border-neutral-200 dark:border-neutral-800 px-6 py-4">
+			<DialogContent className="max-w-2xl gap-0 border-border p-0 bg-card">
+				<DialogHeader className="border-b border-border px-6 py-4">
 					<DialogTitle className="text-lg font-semibold tracking-tight">
 						{title}
 					</DialogTitle>
@@ -785,7 +715,7 @@ export function RecruitmentFormDialog({
 								</div>
 							</section>
 
-							<div className="h-px bg-neutral-200 dark:bg-neutral-800" />
+							<div className="h-px bg-muted" />
 
 							{/* Section 2 — client and project */}
 							<section className="space-y-4">
@@ -840,7 +770,7 @@ export function RecruitmentFormDialog({
 								</div>
 							</section>
 
-							<div className="h-px bg-neutral-200 dark:bg-neutral-800" />
+							<div className="h-px bg-muted" />
 
 							{/* Section 3 — sourcing parameters */}
 							<section className="space-y-4">
@@ -930,7 +860,7 @@ export function RecruitmentFormDialog({
 								</div>
 							</section>
 
-							<div className="h-px bg-neutral-200 dark:bg-neutral-800" />
+							<div className="h-px bg-muted" />
 
 							{/* Section 4 — schedule and ownership */}
 							<section className="space-y-4">
@@ -1027,11 +957,11 @@ export function RecruitmentFormDialog({
 							</section>
 						</div>
 
-						<DialogFooter className="border-t border-neutral-200 dark:border-neutral-800 px-6 py-4">
+						<DialogFooter className="border-t border-border px-6 py-4">
 							<Button
 								type="button"
 								variant="outline"
-								className="border-neutral-300 dark:border-neutral-700"
+								className="border-border"
 								onClick={() => {
 									form.reset();
 									onOpenChange(false);
@@ -1043,7 +973,7 @@ export function RecruitmentFormDialog({
 							<Button
 								type="submit"
 								disabled={form.formState.isSubmitting}
-								className="bg-neutral-900 text-neutral-50 hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
+								className="bg-primary text-primary-foreground hover:bg-primary/90"
 							>
 								{submitLabel}
 							</Button>
@@ -1055,8 +985,6 @@ export function RecruitmentFormDialog({
 	);
 }
 
-// Kept as a thin wrapper so existing imports of `AddRecruitmentDialog`
-// elsewhere in the app keep working unchanged.
 export function AddRecruitmentDialog({
 	open,
 	onOpenChange,
@@ -1080,12 +1008,10 @@ export function AddRecruitmentDialog({
 function SectionHeading({ step, title }: { step: string; title: string }) {
 	return (
 		<div className="flex items-center gap-2.5">
-			<span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-neutral-300 dark:border-neutral-700 text-[10px] font-medium text-neutral-500 dark:text-neutral-400">
+			<span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border text-[10px] font-medium text-muted-foreground">
 				{step}
 			</span>
-			<h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
-				{title}
-			</h3>
+			<h3 className="text-sm font-semibold text-foreground">{title}</h3>
 		</div>
 	);
 }
