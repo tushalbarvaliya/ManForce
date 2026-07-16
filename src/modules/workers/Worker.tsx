@@ -16,6 +16,7 @@ import {
 	Plane,
 	Plus,
 	Printer,
+	Save,
 	Search,
 	ShieldCheck,
 	Trash2,
@@ -73,9 +74,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
+
 type StatusType =
 	| "Valid"
 	| "Expiring Soon"
@@ -88,7 +87,9 @@ type StatusType =
 	| "Present"
 	| "Absent"
 	| "Late"
-	| "Closed";
+	| "Closed"
+	| "Open"
+	| "Under Review";
 
 interface VisaRecord {
 	contry: string;
@@ -110,8 +111,6 @@ interface PersonalInfo {
 	photo?: string;
 	email: string;
 	phoneNumber: string;
-	panNumber: string;
-	aadharCardNumber: string;
 	residentialAddress: string;
 	state: string;
 	nationality: string;
@@ -134,12 +133,29 @@ interface VisaInfo {
 	visa: VisaRecord[];
 }
 
+interface InsuranceInfo {
+	provider: string;
+	policyNo: string;
+	healthCardNo: string;
+	coverage: string;
+	expiry: string;
+}
+
+interface IncidentRecord {
+	date: string;
+	type: string;
+	description: string;
+	status: StatusType;
+}
+
 interface WorkDataType {
 	id: string;
 	personalInfo: PersonalInfo;
 	professionalInfo: ProfessionalInfo;
 	visaInfo: VisaInfo;
 	documents: DocumentUpload[];
+	insuranceInfo?: InsuranceInfo;
+	incidents?: IncidentRecord[];
 }
 
 interface AttendanceSummaryItem {
@@ -233,8 +249,6 @@ const initialWorkers: WorkDataType[] = [
 			lastName: "Pariyar",
 			email: "bhim.pariyar@example.com",
 			phoneNumber: "9810549590",
-			panNumber: "ABCPP1234F",
-			aadharCardNumber: "123456789012",
 			residentialAddress: "Belbari Morang, Nepal",
 			state: "Gujarat",
 			nationality: "Nepal",
@@ -265,6 +279,14 @@ const initialWorkers: WorkDataType[] = [
 			{ docName: "Passport", docBase64: "mock", docExtention: "pdf" },
 			{ docName: "Qatar ID", docBase64: "mock", docExtention: "pdf" },
 		],
+		incidents: [
+			{
+				date: "22-Aug-2025",
+				type: "Minor Injury",
+				description: "Hand strain while loading equipment",
+				status: "Closed",
+			},
+		],
 	},
 	{
 		id: "3899",
@@ -273,8 +295,6 @@ const initialWorkers: WorkDataType[] = [
 			lastName: "Thapa",
 			email: "ramesh.thapa@example.com",
 			phoneNumber: "9812345678",
-			panNumber: "RTHAP5678K",
-			aadharCardNumber: "234567890123",
 			residentialAddress: "Biratnagar, Nepal",
 			state: "Maharashtra",
 			nationality: "Nepal",
@@ -291,6 +311,7 @@ const initialWorkers: WorkDataType[] = [
 		},
 		visaInfo: { passportNumber: "20112233", visa: [] },
 		documents: [],
+		incidents: [],
 	},
 	{
 		id: "4021",
@@ -299,8 +320,6 @@ const initialWorkers: WorkDataType[] = [
 			lastName: "Rai",
 			email: "sunil.rai@example.com",
 			phoneNumber: "9898989898",
-			panNumber: "SUNRA9012L",
-			aadharCardNumber: "345678901234",
 			residentialAddress: "Kathmandu, Nepal",
 			state: "Delhi",
 			nationality: "Nepal",
@@ -316,6 +335,7 @@ const initialWorkers: WorkDataType[] = [
 		},
 		visaInfo: { visa: [] },
 		documents: [],
+		incidents: [],
 	},
 ];
 
@@ -329,6 +349,8 @@ const statusStyles: Record<string, string> = {
 	"Expiring Soon": "bg-chart-2/15 text-chart-2",
 	Pending: "bg-chart-2/15 text-chart-2",
 	Late: "bg-chart-2/15 text-chart-2",
+	Open: "bg-chart-2/15 text-chart-2",
+	"Under Review": "bg-chart-2/15 text-chart-2",
 	Expired: "bg-destructive/15 text-destructive",
 	Absent: "bg-destructive/15 text-destructive",
 	Rejected: "bg-destructive/15 text-destructive",
@@ -344,8 +366,6 @@ const StatusPill = ({ status }: { status: string }) => (
 	</span>
 );
 
-// Deterministic-ish derived mock data per worker, so every worker's detail
-// page has believable (but not identical) attendance/payroll/asset info.
 function buildDerivedRecord(worker: WorkDataType) {
 	const seed = worker.id
 		.split("")
@@ -487,13 +507,13 @@ function buildDerivedRecord(worker: WorkDataType) {
 		attendanceRows,
 		payslips,
 		assetsData,
-		insuranceInfo: {
+		defaultInsuranceInfo: {
 			provider: "Qatar Health Insurance Co.",
 			policyNo: `QHI-${worker.id}-2026`,
 			healthCardNo: `HC-${worker.id}`,
 			coverage: "Standard – Inpatient & Outpatient",
 			expiry: "31-Dec-2026",
-		},
+		} as InsuranceInfo,
 		accommodationInfo: {
 			campName: "Camp 4 – Industrial Area",
 			roomNo: `R-${100 + (seed % 40)}`,
@@ -508,17 +528,6 @@ function buildDerivedRecord(worker: WorkDataType) {
 			pickupPoint: "Camp 4 Main Gate",
 			shiftTiming: "06:30 AM / 06:30 PM",
 		},
-		incidents:
-			seed % 2 === 0
-				? [
-						{
-							date: "22-Aug-2025",
-							type: "Minor Injury",
-							description: "Hand strain while loading equipment",
-							status: "Closed" as StatusType,
-						},
-					]
-				: [],
 		payrollInfo: {
 			basicSalary: "1,000.00 QAR",
 			payChannel: "CBQ PayCard",
@@ -565,6 +574,33 @@ const Field = ({
 	</div>
 );
 
+
+const EditableField = ({
+	label,
+	value,
+	onChange,
+	className = "",
+	placeholder,
+}: {
+	label: string;
+	value: string;
+	onChange: (value: string) => void;
+	className?: string;
+	placeholder?: string;
+}) => (
+	<div className={className}>
+		<Label className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+			{label}
+		</Label>
+		<Input
+			value={value}
+			placeholder={placeholder}
+			onChange={(e) => onChange(e.target.value)}
+			className="mt-1.5 text-sm font-medium text-foreground"
+		/>
+	</div>
+);
+
 const SummaryStat = ({ label, value, icon: Icon }: AttendanceSummaryItem) => (
 	<div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
 		<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -596,7 +632,6 @@ type SectionId =
 	| "transportation"
 	| "incident";
 
-
 const primaryTabs: { id: SectionId; label: string }[] = [
 	{ id: "hr", label: "Personal & HR Info" },
 	{ id: "documents", label: "Documents & Expiry" },
@@ -611,16 +646,20 @@ const primaryTabs: { id: SectionId; label: string }[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// Employee Master Record (read-only detail view for a single worker)
+// Employee Master Record (detail view for a single worker — mostly
+// read-only, except Insurance, which is editable, and the Incident Log,
+// where HR can log new incidents)
 // ---------------------------------------------------------------------------
 function EmployeeMasterRecord({
 	worker,
 	onBack,
 	onEdit,
+	onUpdateWorker,
 }: {
 	worker: WorkDataType;
 	onBack: () => void;
 	onEdit: () => void;
+	onUpdateWorker: (worker: WorkDataType) => void;
 }) {
 	const [activeSection, setActiveSection] = useState<SectionId>("hr");
 	const derived = useMemo(() => buildDerivedRecord(worker), [worker]);
@@ -629,6 +668,54 @@ function EmployeeMasterRecord({
 		: false;
 
 	const fullName = `${worker.personalInfo.firstName} ${worker.personalInfo.lastName}`;
+
+	// ---- Insurance: editable, seeded from mock defaults if not yet set ----
+	const [insuranceDraft, setInsuranceDraft] = useState<InsuranceInfo>(
+		worker.insuranceInfo ?? derived.defaultInsuranceInfo,
+	);
+	const [insuranceSaved, setInsuranceSaved] = useState(false);
+
+	useEffect(() => {
+		setInsuranceDraft(worker.insuranceInfo ?? derived.defaultInsuranceInfo);
+		setInsuranceSaved(false);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [derived.defaultInsuranceInfo,worker.insuranceInfo]);
+
+	const handleInsuranceFieldChange = (
+		field: keyof InsuranceInfo,
+		value: string,
+	) => {
+		setInsuranceDraft((prev) => ({ ...prev, [field]: value }));
+		setInsuranceSaved(false);
+	};
+
+	const handleSaveInsurance = () => {
+		onUpdateWorker({ ...worker, insuranceInfo: insuranceDraft });
+		setInsuranceSaved(true);
+	};
+
+	// ---- Incident Log: HR can add new incidents ----
+	const incidents = worker.incidents ?? [];
+	const [isAddIncidentOpen, setIsAddIncidentOpen] = useState(false);
+	const [incidentDraft, setIncidentDraft] = useState({
+		date: "",
+		type: "",
+		description: "",
+		status: "Open" as StatusType,
+	});
+	const [incidentError, setIncidentError] = useState("");
+
+	const handleAddIncident = () => {
+		if (!incidentDraft.date || !incidentDraft.type || !incidentDraft.description) {
+			setIncidentError("Date, type, and description are required.");
+			return;
+		}
+		const newIncident: IncidentRecord = { ...incidentDraft };
+		onUpdateWorker({ ...worker, incidents: [newIncident, ...incidents] });
+		setIncidentDraft({ date: "", type: "", description: "", status: "Open" });
+		setIncidentError("");
+		setIsAddIncidentOpen(false);
+	};
 
 	return (
 		<div className="mx-auto max-w-350 space-y-6">
@@ -708,43 +795,19 @@ function EmployeeMasterRecord({
 							</div>
 						</CardContent>
 					</Card>
-
-					{/* <Card className="rounded-3xl border border-border bg-card p-2 shadow-sm">
-						<nav className="space-y-1">
-							{navSections.map((section) => (
-								<button
-									key={section.id}
-									type="button"
-									onClick={() => setActiveSection(section.id)}
-									className={`flex w-full flex-col rounded-2xl px-3.5 py-2.5 text-left text-sm transition-colors ${
-										activeSection === section.id
-											? "bg-primary text-primary-foreground"
-											: "text-foreground hover:bg-muted"
-									}`}
-								>
-									<span className="font-medium">{section.label}</span>
-									{activeSection === section.id && (
-										<span className="text-xs text-primary-foreground/70">
-											Currently viewing
-										</span>
-									)}
-								</button>
-							))}
-						</nav>
-					</Card> */}
 				</div>
 
 				{/* Right column */}
 				<Card className="rounded-3xl border border-border bg-card shadow-sm">
 					<CardContent className="p-5 sm:p-6">
 						<Tabs value={activeTabValue as string} className="w-full">
-							<TabsList className="h-fit gap-4 w-full flex flex-wrap justify-start overflow-x-auto max-w-200 bg-secondary">
+							<TabsList className="h-auto w-full flex-wrap justify-start gap-1.5 bg-secondary p-1.5">
 								{primaryTabs.map((tab) => (
 									<TabsTrigger
 										key={tab.id}
 										value={tab.id}
 										onClick={() => setActiveSection(tab.id)}
-										className="text-sm"
+										className="text-sm whitespace-nowrap"
 									>
 										{tab.label}
 									</TabsTrigger>
@@ -923,8 +986,8 @@ function EmployeeMasterRecord({
 												</TableHeader>
 												<TableBody>
 													{derived.leaveHistory.map((l, i) => (
-														// biome-ignore lint/suspicious/noArrayIndexKey: <>
-														<TableRow key={`${l.days}+${i}`}>
+														// biome-ignore lint/suspicious/noArrayIndexKey: static mock rows
+														<TableRow key={`${l.days}-${i}`}>
 															<TableCell className="font-medium">
 																{l.type}
 															</TableCell>
@@ -1069,30 +1132,51 @@ function EmployeeMasterRecord({
 
 							{activeSection === "insurance" && (
 								<div>
-									<SectionTitle icon={ShieldCheck}>
-										Insurance & Health Card
-									</SectionTitle>
+									<div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+										<SectionTitle icon={ShieldCheck}>
+											Insurance & Health Card
+										</SectionTitle>
+										{insuranceSaved && (
+											<span className="text-xs font-medium text-chart-4">
+												Saved
+											</span>
+										)}
+									</div>
 									<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-										<Field
+										<EditableField
 											label="Insurance Provider"
-											value={derived.insuranceInfo.provider}
+											value={insuranceDraft.provider}
+											onChange={(v) => handleInsuranceFieldChange("provider", v)}
 										/>
-										<Field
+										<EditableField
 											label="Policy No."
-											value={derived.insuranceInfo.policyNo}
+											value={insuranceDraft.policyNo}
+											onChange={(v) => handleInsuranceFieldChange("policyNo", v)}
 										/>
-										<Field
+										<EditableField
 											label="Health Card No."
-											value={derived.insuranceInfo.healthCardNo}
+											value={insuranceDraft.healthCardNo}
+											onChange={(v) =>
+												handleInsuranceFieldChange("healthCardNo", v)
+											}
 										/>
-										<Field
+										<EditableField
 											label="Coverage"
-											value={derived.insuranceInfo.coverage}
+											value={insuranceDraft.coverage}
+											onChange={(v) => handleInsuranceFieldChange("coverage", v)}
 										/>
-										<Field
+										<EditableField
 											label="Expiry Date"
-											value={derived.insuranceInfo.expiry}
+											value={insuranceDraft.expiry}
+											onChange={(v) => handleInsuranceFieldChange("expiry", v)}
+											placeholder="31-Dec-2026"
 										/>
+									</div>
+									<div className="mt-5 flex justify-end">
+										<Button onClick={handleSaveInsurance}>
+											<Save className="h-4 w-4" />
+											Save Insurance Info
+										</Button>
 									</div>
 								</div>
 							)}
@@ -1196,8 +1280,16 @@ function EmployeeMasterRecord({
 
 							{activeSection === "incident" && (
 								<div>
-									<SectionTitle icon={AlertTriangle}>Incident Log</SectionTitle>
-									{derived.incidents.length ? (
+									<div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+										<SectionTitle icon={AlertTriangle}>
+											Incident Log
+										</SectionTitle>
+										<Button size="sm" onClick={() => setIsAddIncidentOpen(true)}>
+											<Plus className="h-3.5 w-3.5" />
+											Log Incident
+										</Button>
+									</div>
+									{incidents.length ? (
 										<div className="overflow-x-auto rounded-2xl border border-border">
 											<Table>
 												<TableHeader className="bg-muted/60">
@@ -1209,8 +1301,9 @@ function EmployeeMasterRecord({
 													</TableRow>
 												</TableHeader>
 												<TableBody>
-													{derived.incidents.map((inc) => (
-														<TableRow key={`${inc.date}`}>
+													{incidents.map((inc, i) => (
+														// biome-ignore lint/suspicious/noArrayIndexKey: static mock rows
+														<TableRow key={`${inc.date}-${i}`}>
 															<TableCell className="font-medium">
 																{inc.date}
 															</TableCell>
@@ -1239,6 +1332,108 @@ function EmployeeMasterRecord({
 					</CardContent>
 				</Card>
 			</div>
+
+			{/* Add Incident dialog */}
+			<Dialog
+				open={isAddIncidentOpen}
+				onOpenChange={(next) => {
+					if (!next) {
+						setIsAddIncidentOpen(false);
+						setIncidentError("");
+					}
+				}}
+			>
+				<DialogContent className="sm:max-w-md">
+					<DialogHeader>
+						<DialogTitle>Log Incident</DialogTitle>
+						<DialogDescription>
+							Record a new incident for {fullName}.
+						</DialogDescription>
+					</DialogHeader>
+					<div className="space-y-4">
+						<div>
+							<Label className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+								Date
+							</Label>
+							<Input
+								type="date"
+								className="mt-1.5"
+								value={incidentDraft.date}
+								onChange={(e) =>
+									setIncidentDraft((prev) => ({ ...prev, date: e.target.value }))
+								}
+							/>
+						</div>
+						<div>
+							<Label className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+								Type
+							</Label>
+							<Input
+								className="mt-1.5"
+								placeholder="Minor Injury, Traffic Violation, etc."
+								value={incidentDraft.type}
+								onChange={(e) =>
+									setIncidentDraft((prev) => ({ ...prev, type: e.target.value }))
+								}
+							/>
+						</div>
+						<div>
+							<Label className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+								Description
+							</Label>
+							<Input
+								className="mt-1.5"
+								placeholder="What happened?"
+								value={incidentDraft.description}
+								onChange={(e) =>
+									setIncidentDraft((prev) => ({
+										...prev,
+										description: e.target.value,
+									}))
+								}
+							/>
+						</div>
+						<div>
+							<Label className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+								Status
+							</Label>
+							<Select
+								value={incidentDraft.status}
+								onValueChange={(v) =>
+									setIncidentDraft((prev) => ({
+										...prev,
+										status: v as StatusType,
+									}))
+								}
+							>
+								<SelectTrigger className="mt-1.5 w-full">
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value="Open">Open</SelectItem>
+									<SelectItem value="Under Review">Under Review</SelectItem>
+									<SelectItem value="Closed">Closed</SelectItem>
+								</SelectContent>
+							</Select>
+						</div>
+						{incidentError && (
+							<p className="text-sm text-destructive">{incidentError}</p>
+						)}
+					</div>
+					<DialogFooter className="mt-2">
+						<Button
+							variant="outline"
+							onClick={() => {
+								setIsAddIncidentOpen(false);
+								setIncidentError("");
+							}}
+						>
+							Cancel
+						</Button>
+						<Button onClick={handleAddIncident}>Log Incident</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }
@@ -1300,8 +1495,6 @@ function AddWorkerDialog({
 				lastName: values.lastName,
 				email: values.email,
 				phoneNumber: values.phoneNumber,
-				panNumber: values.panNumber,
-				aadharCardNumber: values.aadharCardNumber,
 				residentialAddress: values.residentialAddress,
 				state: values.state,
 				nationality: values.nationality,
@@ -1318,6 +1511,7 @@ function AddWorkerDialog({
 			},
 			visaInfo: { passportNumber: values.passportNumber, visa: [] },
 			documents: [],
+			incidents: [],
 		};
 		form.reset();
 		onCreated(newWorker);
@@ -1571,12 +1765,6 @@ const editWorkerSchema = z.object({
 		phoneNumber: z
 			.string()
 			.regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit phone number"),
-		panNumber: z
-			.string()
-			.regex(/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/, "Enter a valid PAN number"),
-		aadharCardNumber: z
-			.string()
-			.regex(/^\d{12}$/, "Aadhar number must be 12 digits"),
 		residentialAddress: z.string().min(5, "Address is required"),
 		state: z.string().min(1, "State is required"),
 		nationality: z.string().min(1, "Nationality is required"),
@@ -1628,8 +1816,6 @@ function EditWorkerDialog({
 				photo: "",
 				email: "",
 				phoneNumber: "",
-				panNumber: "",
-				aadharCardNumber: "",
 				residentialAddress: "",
 				state: "",
 				nationality: "",
@@ -1828,44 +2014,6 @@ function EditWorkerDialog({
 									/>
 									<FormField
 										control={form.control}
-										name="personalInfo.panNumber"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>PAN Number</FormLabel>
-												<FormControl>
-													<Input
-														placeholder="ABCDE1234F"
-														maxLength={10}
-														className="uppercase"
-														{...field}
-														onChange={(e) =>
-															field.onChange(e.target.value.toUpperCase())
-														}
-													/>
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-									<FormField
-										control={form.control}
-										name="personalInfo.aadharCardNumber"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Aadhar Card Number</FormLabel>
-												<FormControl>
-													<Input
-														placeholder="123456789012"
-														maxLength={12}
-														{...field}
-													/>
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-									<FormField
-										control={form.control}
 										name="personalInfo.state"
 										render={({ field }) => (
 											<FormItem>
@@ -1936,7 +2084,7 @@ function EditWorkerDialog({
 											<FormItem>
 												<FormLabel>Photo URL</FormLabel>
 												<FormControl>
-													<Input placeholder="https://..." {...field} />
+													<Input placeholder="https://..." type="file" {...field} />
 												</FormControl>
 												<FormMessage />
 											</FormItem>
@@ -2720,6 +2868,11 @@ export default function WorkerManagementPage() {
 		setWorkerForEdit(null);
 	};
 
+	const handleUpdateWorker = (updated: WorkDataType) => {
+		setWorkers((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
+		setSelectedWorker(updated);
+	};
+
 	const handleDelete = (worker: WorkDataType) => {
 		setWorkerForDelete(worker);
 		setIsDeleteOpen(true);
@@ -2735,7 +2888,7 @@ export default function WorkerManagementPage() {
 	};
 
 	return (
-		<div className="min-h-screen bg-background p-4 text-foreground sm:p-8">
+		<div className=" bg-background text-foreground">
 			{view === "list" ? (
 				<div className="mx-auto max-w-350 space-y-6">
 					<div>
@@ -2760,6 +2913,7 @@ export default function WorkerManagementPage() {
 						worker={selectedWorker}
 						onBack={handleBackToList}
 						onEdit={() => handleEdit(selectedWorker)}
+						onUpdateWorker={handleUpdateWorker}
 					/>
 				)
 			)}
