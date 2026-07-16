@@ -410,7 +410,7 @@ function RecruitmentPage() {
 										<TableHead>Expected joining</TableHead>
 										<TableHead>Requested by</TableHead>
 										<TableHead>Status</TableHead>
-										<TableHead className="sticky right-0 bg-muted/60 text-right">
+										<TableHead className="sticky right-0  text-right bg-background">
 											Actions
 										</TableHead>
 									</TableRow>
@@ -464,7 +464,7 @@ function RecruitmentPage() {
 													<Badge value={request.status} variant="status" />
 												</TableCell>
 												<TableCell
-													className="text-right sticky right-0 bg-muted/60"
+													className="text-right sticky right-0 bg-background"
 													onClick={(e) => e.stopPropagation()}
 												>
 													<div className="flex items-center justify-end gap-1">
