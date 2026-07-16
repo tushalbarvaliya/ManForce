@@ -9,8 +9,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useAppDispatch, useAppSelector } from "@/store/store";
-
-
 import { SidebarNavLink } from "./desktop-sidebar";
 import { navSections } from "./navigation-data";
 
@@ -41,12 +39,9 @@ export const MobileSidebar = () => {
 		<Sheet open={isOpen} onOpenChange={() => onCloseHandler()}>
 			<NavToggleBtn />
 			<SheetContent side="left" className="w-67.5">
-				<div className="px-4 pt-2">
-					<h1 className="text-md font-bold">ManforceWill</h1>
-					<p className="mt-1 text-xs text-muted-foreground">
-						ERP HRMS Platform v2.0
-					</p>
-				</div>
+				<div className="px-4 mr-6 pt-4">
+				<img src="mflogo.png"/>
+			</div>
 				<Separator className="my-0" />
 				<ScrollArea className="h-[calc(100vh-120px)] px-2.5">
 					<nav className="flex flex-col gap-4">

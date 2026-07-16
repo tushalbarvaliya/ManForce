@@ -36,12 +36,8 @@ export function SidebarNavLink({ label, to, icon: Icon, badge }: NavItem) {
 const Sidebar = () => {
 	return (
 		<div className="flex h-screen flex-col py-4">
-			<div className="px-4">
-				<h1 className="text-md font-bold">ManforceWill</h1>
-
-				<p className="mt-1 text-xs text-muted-foreground">
-					ERP HRMS Platform v2.0
-				</p>
+			<div className="px-4 mr-2">
+				<img src="mflogo.png"/>
 			</div>
 
 			<Separator className="my-4" />
