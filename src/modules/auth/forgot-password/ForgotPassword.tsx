@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Building2, Mail, MailCheck, MoveLeft, RotateCcw } from "lucide-react";
+import { Mail, MailCheck, MoveLeft, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -13,7 +13,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-
 import {
 	Form,
 	FormControl,
@@ -23,7 +22,6 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-
 import { useAppSelector } from "@/store/store";
 import { API_STATUS } from "@/types/api.status.types";
 
@@ -53,9 +51,8 @@ export function ForgotPassword() {
 
 	return (
 		<div className="h-full flex justify-center items-center flex-col">
-			<div className="flex gap-4 items-center mb-4">
-				<Building2 />
-				<h1 className="text-xl font-bold">ManforceWLL</h1>
+			<div className="px-4 my-4">
+				<img src="mflogo2.png" className="w-40"/>
 			</div>
 			{!formSubmitted && (
 				<Card className="max-w-sm w-full shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)]">
@@ -121,16 +118,25 @@ export function ForgotPassword() {
 					<CardContent className="flex items-center flex-col gap-2">
 						<h1 className="font-semibold">Check your Inbox</h1>
 						<p className="text-xs text-center">
-							We've sent a password reset link to {form.getValues('email')} The link
-							expires in 30 minutes.
+							We've sent a password reset link to {form.getValues("email")} The
+							link expires in 30 minutes.
 						</p>
-						<Button variant={"secondary"} className="w-full my-4 hover:opacity-70">
+						<Button
+							variant={"secondary"}
+							className="w-full my-4 hover:opacity-70"
+						>
 							<RotateCcw />
 							Resend Email
 						</Button>
 						<p className="text-xs">
-							Wrong email? 
-							<Link to="/forgot-password" className="underline text-black" onClick={()=>setFormSubmitted(false)}>Try again</Link>
+							Wrong email?
+							<Link
+								to="/forgot-password"
+								className="underline text-black"
+								onClick={() => setFormSubmitted(false)}
+							>
+								Try again
+							</Link>
 						</p>
 					</CardContent>
 				</Card>

@@ -7,7 +7,7 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { setToken } from "@/modules/login/store/auth-slice";
+import { setToken } from "@/modules/auth/login/store/auth-slice";
 import { useAppDispatch } from "@/store/store";
 import { notifications } from "@/utils/notification.constant";
 import { Button } from "../../ui/button";
@@ -87,10 +87,10 @@ export const NavBar = () => {
 						</div>
 
 						<div className="border-t p-3">
-							<Link to='/notifications'>
-							<Button variant="outline" className="w-full">
-								View All Notifications
-							</Button>
+							<Link to="/notifications">
+								<Button variant="outline" className="w-full">
+									View All Notifications
+								</Button>
 							</Link>
 						</div>
 					</PopoverContent>

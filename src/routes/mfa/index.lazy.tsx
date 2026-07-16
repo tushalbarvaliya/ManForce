@@ -1,7 +1,7 @@
-import { createLazyFileRoute } from '@tanstack/react-router'
-import { MFAPage } from '@/modules/mfa/MFAPage'
+import { createLazyFileRoute } from "@tanstack/react-router";
 
-export const Route = createLazyFileRoute('/mfa/')({
-  component: MFAPage,
-})
+import { MFAPage } from "@/modules/auth/mfa/MFAPage";
 
+export const Route = createLazyFileRoute("/mfa/")({
+	component: MFAPage,
+});

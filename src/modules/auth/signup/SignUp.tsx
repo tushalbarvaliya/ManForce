@@ -1,5 +1,4 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Building2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -27,9 +26,8 @@ export function SignUp() {
 	const navigate = useNavigate();
 	return (
 		<div className="h-full flex justify-center items-center flex-col">
-			<div className="flex gap-4 items-center mb-4">
-				<Building2 />
-				<h1 className="text-xl font-bold">ManforceWLL</h1>
+			<div className="px-4 my-4">
+				<img src="mflogo2.png" className="w-40"/>
 			</div>
 			<Card className="max-w-md w-full shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)]">
 				<CardHeader>

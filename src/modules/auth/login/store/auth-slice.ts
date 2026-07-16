@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+
 import { API_STATUS } from "@/types/api.status.types";
 
 export type AuthSliceState = {
