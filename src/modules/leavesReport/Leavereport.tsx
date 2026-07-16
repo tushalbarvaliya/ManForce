@@ -1,25 +1,37 @@
-import { CalendarDays, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import {
+	CalendarDays,
+	ClipboardList,
+	Minus,
+	TrendingDown,
+	TrendingUp,
+	X,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
 } from "@/components/ui/table";
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
 
 type DayStatus =
 	| "present"
@@ -54,9 +66,6 @@ interface KeyStats {
 	yoyChangePct: number;
 }
 
-// ---------------------------------------------------------------------------
-// Static config
-// ---------------------------------------------------------------------------
 
 const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as const;
 
@@ -117,13 +126,7 @@ const STATUS_META: Record<
 	},
 };
 
-// ---------------------------------------------------------------------------
-// Mock data
-// ---------------------------------------------------------------------------
 
-// Per-employee, per-year overrides keyed as "monthIndex-day" -> status.
-// Only non-"present"/"weekend" days need to be listed; everything else is
-// derived automatically (weekends detected, remaining weekdays = present).
 type Overrides = Record<string, Exclude<DayStatus, "present" | "weekend" | "empty">>;
 
 const MOCK_ATTENDANCE: Record<string, Record<number, Overrides>> = {
@@ -190,9 +193,134 @@ function getOverrides(employeeId: string, year: number): Overrides {
 	return MOCK_ATTENDANCE[employeeId]?.[year] ?? {};
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+
+interface LeaveRecord {
+	employeeName: string;
+	startDate: string;
+	endDate: string | null;
+	type: "Sick Leave" | "Vacation" | "Absent" | "Half Day";
+	days: number | null;
+	remarks: string;
+}
+
+const LEAVE_TRACKER_RECORDS: LeaveRecord[] = [
+	{
+		employeeName: "Ecm Saad",
+		startDate: "Sat, Jan 03, 2026",
+		endDate: "Sat, Jan 03, 2026",
+		type: "Sick Leave",
+		days: 1,
+		remarks: "",
+	},
+	{
+		employeeName: "Ecn Kanaan",
+		startDate: "Mon, Jan 05, 2026",
+		endDate: "Mon, Jan 05, 2026",
+		type: "Sick Leave",
+		days: 1,
+		remarks: "",
+	},
+	{
+		employeeName: "Eco Hussain",
+		startDate: "Mon, Jan 05, 2026",
+		endDate: "Mon, Jan 05, 2026",
+		type: "Absent",
+		days: 1,
+		remarks: "",
+	},
+	{
+		employeeName: "Ecp Masoud",
+		startDate: "Wed, Jan 07, 2026",
+		endDate: null,
+		type: "Absent",
+		days: null,
+		remarks: "",
+	},
+	{
+		employeeName: "Ecq Tarek",
+		startDate: "Mon, Jan 12, 2026",
+		endDate: "Mon, Jan 12, 2026",
+		type: "Sick Leave",
+		days: 1,
+		remarks: "",
+	},
+	{
+		employeeName: "Ecr Yildirim",
+		startDate: "Fri, Jan 09, 2026",
+		endDate: null,
+		type: "Vacation",
+		days: null,
+		remarks: "",
+	},
+	{
+		employeeName: "Ecs Rizvi",
+		startDate: "Sat, Jan 17, 2026",
+		endDate: "Sat, Jan 24, 2026",
+		type: "Vacation",
+		days: null,
+		remarks: "",
+	},
+	{
+		employeeName: "Ect Khan",
+		startDate: "Thu, Jan 22, 2026",
+		endDate: "Thu, Jan 22, 2026",
+		type: "Half Day",
+		days: 1,
+		remarks: "",
+	},
+	{
+		employeeName: "Ecu Lubna",
+		startDate: "Sat, Jan 24, 2026",
+		endDate: "Sat, Jan 24, 2026",
+		type: "Sick Leave",
+		days: 1,
+		remarks: "",
+	},
+	{
+		employeeName: "Ecv Yumna",
+		startDate: "Thu, Jan 29, 2026",
+		endDate: null,
+		type: "Vacation",
+		days: null,
+		remarks: "",
+	},
+	{
+		employeeName: "Ecw Raed",
+		startDate: "Mon, Feb 02, 2026",
+		endDate: "Mon, Feb 02, 2026",
+		type: "Sick Leave",
+		days: 1,
+		remarks: "",
+	},
+	{
+		employeeName: "Ecx Layal",
+		startDate: "Sun, Feb 01, 2026",
+		endDate: "Sun, Feb 01, 2026",
+		type: "Vacation",
+		days: null,
+		remarks: "",
+	},
+	{
+		employeeName: "Ecy Mazen",
+		startDate: "Sat, Feb 14, 2026",
+		endDate: "Sat, Feb 14, 2026",
+		type: "Sick Leave",
+		days: null,
+		remarks: "",
+	},
+];
+
+const LEAVE_TYPE_BADGE: Record<LeaveRecord["type"], string> = {
+	"Sick Leave":
+		"bg-[var(--destructive)]/10 text-[var(--destructive)] border-[var(--destructive)]/30",
+	Vacation:
+		"bg-[var(--accent)]/15 text-[var(--accent)] border-[var(--accent)]/30",
+	Absent:
+		"bg-[var(--secondary)] text-[var(--secondary-foreground)] border-[var(--border)]",
+	"Half Day":
+		"bg-[var(--primary)]/10 text-[var(--primary)] border-[var(--primary)]/30",
+};
+
 
 function daysInMonth(year: number, monthIndex: number): number {
 	return new Date(year, monthIndex + 1, 0).getDate();
@@ -202,11 +330,6 @@ function firstWeekday(year: number, monthIndex: number): number {
 	return new Date(year, monthIndex, 1).getDay();
 }
 
-/**
- * Builds a fixed-length calendar grid for a month. Leading/trailing days
- * from adjacent months are left blank. Status per day is "present" or
- * "weekend" by default, unless overridden by mock attendance data.
- */
 function buildMonthGrid(
 	year: number,
 	monthIndex: number,
@@ -234,6 +357,10 @@ function buildMonthGrid(
 		cells.push({ date: null, status: "empty" });
 	}
 
+	while (cells.length < 42) {
+		cells.push({ date: null, status: "empty" });
+	}
+
 	return cells;
 }
 
@@ -247,7 +374,6 @@ function computeStats(overrides: Overrides, lastYearOverrides: Overrides, year: 
 	const totalLeave =
 		counts.sick + counts.vacation + counts.home_quarantine + counts.other;
 
-	// Total calendar days minus weekends minus leave days = days actually worked.
 	let totalDaysInYear = 0;
 	let weekendDays = 0;
 	for (let m = 0; m < 12; m++) {
@@ -290,10 +416,6 @@ function computeStats(overrides: Overrides, lastYearOverrides: Overrides, year: 
 function formatStat(value: number | null): string {
 	return value === null ? "—" : value.toLocaleString();
 }
-
-// ---------------------------------------------------------------------------
-// Sub-components
-// ---------------------------------------------------------------------------
 
 function DayBadge({ cell }: { cell: DayCell }) {
 	if (cell.date === null) {
@@ -400,13 +522,87 @@ function YoyIndicator({ pct }: { pct: number }) {
 	);
 }
 
-// ---------------------------------------------------------------------------
-// Main page
-// ---------------------------------------------------------------------------
+function LeaveTrackerPanel({ onClose }: { onClose: () => void }) {
+	return (
+		<Card className="mb-6 bg-card border-border">
+			<CardHeader className="flex flex-row items-center justify-between space-y-0">
+				<div className="flex items-center gap-2">
+					<ClipboardList className="h-4 w-4 text-primary" />
+					<CardTitle className="text-base">
+						Employee leave tracker
+					</CardTitle>
+				</div>
+				<Button
+					variant="ghost"
+					size="icon"
+					className="h-8 w-8 text-muted-foreground hover:text-foreground"
+					onClick={onClose}
+				>
+					<X className="h-4 w-4" />
+				</Button>
+			</CardHeader>
+			<CardContent>
+				<div className="overflow-x-auto">
+					<Table>
+						<TableHeader>
+							<TableRow className="border-border">
+								<TableHead className="text-muted-foreground">
+									Employee name
+								</TableHead>
+								<TableHead className="text-muted-foreground">
+									Start date
+								</TableHead>
+								<TableHead className="text-muted-foreground">
+									End date
+								</TableHead>
+								<TableHead className="text-muted-foreground">
+									Type of leave
+								</TableHead>
+								<TableHead className="text-right text-muted-foreground">
+									Days / points
+								</TableHead>
+								<TableHead className="text-muted-foreground">
+									Remarks
+								</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							{LEAVE_TRACKER_RECORDS.map((record,) => (
+								<TableRow key={record.days} className="border-border">
+									<TableCell className="font-medium">
+										{record.employeeName}
+									</TableCell>
+									<TableCell>{record.startDate}</TableCell>
+									<TableCell>{record.endDate ?? "—"}</TableCell>
+									<TableCell>
+										<Badge
+											variant="outline"
+											className={`border text-xs font-medium ${LEAVE_TYPE_BADGE[record.type]}`}
+										>
+											{record.type}
+										</Badge>
+									</TableCell>
+									<TableCell className="text-right">
+										{record.days ?? "—"}
+									</TableCell>
+									<TableCell className="text-muted-foreground">
+										{record.remarks || "—"}
+									</TableCell>
+								</TableRow>
+							))}
+						</TableBody>
+					</Table>
+				</div>
+			</CardContent>
+		</Card>
+	);
+}
+
 
 export default function AttendanceReport() {
 	const [employeeId, setEmployeeId] = useState<string>(EMPLOYEES[0].id);
 	const [year, setYear] = useState<number>(2026);
+	const [showLeaveTracker, setShowLeaveTracker] = useState(false);
 
 	const employee = EMPLOYEES.find((e) => e.id === employeeId) ?? EMPLOYEES[0];
 
@@ -433,175 +629,191 @@ export default function AttendanceReport() {
 		<div className="min-h-screen w-full bg-background text-foreground">
 			<div className="mx-auto max-w-6xl px-6 py-8">
 				{/* Header */}
-				<div className="mb-6 flex flex-col gap-1">
-					<div className="flex items-center gap-2">
-						<CalendarDays className="h-5 w-5 text-primary" />
-						<h1 className="text-xl font-semibold">
-							Employee attendance record
-						</h1>
+				<div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+					<div className="flex flex-col gap-1">
+						<div className="flex items-center gap-2">
+							<CalendarDays className="h-5 w-5 text-primary" />
+							<h1 className="text-xl font-semibold">
+								Employee attendance record
+							</h1>
+						</div>
+						<p className="text-sm text-muted-foreground">
+							Calendar view of daily attendance status by month.
+						</p>
 					</div>
-					<p className="text-sm text-muted-foreground">
-						Calendar view of daily attendance status by month.
-					</p>
+					<Button
+						variant={showLeaveTracker ? "secondary" : "outline"}
+						className="gap-2 border-border"
+						onClick={() => setShowLeaveTracker((v) => !v)}
+					>
+						<ClipboardList className="h-4 w-4" />
+						{showLeaveTracker ? "Hide leave tracker" : "Employee leave tracker"}
+					</Button>
 				</div>
 
-				{/* Controls */}
-				<Card className="mb-6 bg-card border-border">
-					<CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-end sm:justify-between">
-						<div className="flex flex-1 flex-col gap-4 sm:flex-row">
-							<div className="flex flex-col gap-1.5">
-								<label className="text-xs font-medium text-muted-foreground">
-									Select an employee
-								</label>
-								<Select value={employeeId} onValueChange={setEmployeeId}>
-									<SelectTrigger className="w-full sm:w-56 bg-(--input)/20 border-input">
-										<SelectValue placeholder="Select employee" />
-									</SelectTrigger>
-									<SelectContent>
-										{EMPLOYEES.map((e) => (
-											<SelectItem key={e.id} value={e.id}>
-												{e.name}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</div>
+				{showLeaveTracker ? (
+					<LeaveTrackerPanel onClose={() => setShowLeaveTracker(false)} />
+				) : (
+					<>
+						{/* Controls */}
+						<Card className="mb-6 bg-card border-border">
+							<CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-end sm:justify-between">
+								<div className="flex flex-1 flex-col gap-4 sm:flex-row">
+									<div className="flex flex-col gap-1.5">
+										<label className="text-xs font-medium text-muted-foreground">
+											Select an employee
+										</label>
+										<Select value={employeeId} onValueChange={setEmployeeId}>
+											<SelectTrigger className="w-full sm:w-56 bg-(--input)/20 border-input">
+												<SelectValue placeholder="Select employee" />
+											</SelectTrigger>
+											<SelectContent>
+												{EMPLOYEES.map((e) => (
+													<SelectItem key={e.id} value={e.id}>
+														{e.name}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+									</div>
 
-							<div className="flex flex-col gap-1.5">
-								<label className="text-xs font-medium text-muted-foreground">
-									Enter year
-								</label>
-								<Input
-									type="number"
-									value={year}
-									onChange={(e) => setYear(Number(e.target.value) || year)}
-									className="w-full sm:w-32 bg-(--input)/20 border-input"
+									<div className="flex flex-col gap-1.5">
+										<label className="text-xs font-medium text-muted-foreground">
+											Enter year
+										</label>
+										<Input
+											type="number"
+											value={year}
+											onChange={(e) => setYear(Number(e.target.value) || year)}
+											className="w-full sm:w-32 bg-(--input)/20 border-input"
+										/>
+									</div>
+								</div>
+
+								<div className="flex flex-col items-start gap-1.5 sm:items-end">
+									<span className="text-xs font-medium text-muted-foreground">
+										Viewing
+									</span>
+									<Badge className="bg-primary text-primary-foreground hover:bg-primary">
+										{employee.name} · {year}
+									</Badge>
+								</div>
+							</CardContent>
+						</Card>
+
+						{/* Legend */}
+						<div className="mb-6 flex flex-wrap gap-2">
+							{legendEntries.map(([key, meta]) => (
+								<div
+									key={key}
+									className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium ${meta.className}`}
+								>
+									<span
+										className="h-2 w-2 rounded-full"
+										style={{ background: "currentColor" }}
+									/>
+									{meta.label}
+								</div>
+							))}
+						</div>
+
+						{/* Calendar grid */}
+						<div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+							{MONTHS.map((name, idx) => (
+								<MonthCalendar
+									key={name}
+									year={year}
+									monthIndex={idx}
+									monthName={name}
+									overrides={overrides}
 								/>
-							</div>
+							))}
 						</div>
 
-						<div className="flex flex-col items-start gap-1.5 sm:items-end">
-							<span className="text-xs font-medium text-muted-foreground">
-								Viewing
-							</span>
-							<Badge className="bg-primary text-primary-foreground hover:bg-primary">
-								{employee.name} · {year}
-							</Badge>
-						</div>
-					</CardContent>
-				</Card>
+						<Separator className="mb-8 bg-border" />
 
-				{/* Legend */}
-				<div className="mb-6 flex flex-wrap gap-2">
-					{legendEntries.map(([key, meta]) => (
-						<div
-							key={key}
-							className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium ${meta.className}`}
-						>
-							<span
-								className="h-2 w-2 rounded-full"
-								style={{ background: "currentColor" }}
-							/>
-							{meta.label}
-						</div>
-					))}
-				</div>
+						{/* Key statistics */}
+						<Card className="bg-card border-border">
+							<CardHeader>
+								<CardTitle className="text-base">Key statistics</CardTitle>
+							</CardHeader>
+							<CardContent className="space-y-6">
+								<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+									<StatCard
+										label="Total days leave"
+										value={formatStat(stats.totalLeave)}
+									/>
+									<StatCard
+										label="Working days"
+										value={formatStat(stats.workingDays)}
+										emphasize
+									/>
+									<StatCard
+										label="Days present"
+										value={formatStat(stats.presentDays)}
+										emphasize
+									/>
+									<StatCard label="Sick days" value={formatStat(stats.sickDays)} />
+									<StatCard
+										label="Vacation"
+										value={formatStat(stats.vacationDays)}
+									/>
+									<StatCard
+										label="Duty from 2nd half"
+										value={formatStat(stats.dutyFromSecondHalf)}
+									/>
+									<StatCard
+										label="Negative points"
+										value={formatStat(stats.negativePoints)}
+									/>
+									<StatCard
+										label="Home quarantine"
+										value={formatStat(stats.homeQuarantine)}
+									/>
+									<StatCard
+										label="Other reason"
+										value={formatStat(stats.otherReason)}
+									/>
+								</div>
 
-				{/* Calendar grid */}
-				<div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-					{MONTHS.map((name, idx) => (
-						<MonthCalendar
-							key={name}
-							year={year}
-							monthIndex={idx}
-							monthName={name}
-							overrides={overrides}
-						/>
-					))}
-				</div>
+								<Separator className="bg-border" />
 
-				<Separator className="mb-8 bg-border" />
-
-				{/* Key statistics */}
-				<Card className="bg-card border-border">
-					<CardHeader>
-						<CardTitle className="text-base">Key statistics</CardTitle>
-					</CardHeader>
-					<CardContent className="space-y-6">
-						<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-							<StatCard
-								label="Total days leave"
-								value={formatStat(stats.totalLeave)}
-							/>
-							<StatCard
-								label="Working days"
-								value={formatStat(stats.workingDays)}
-								emphasize
-							/>
-							<StatCard
-								label="Days present"
-								value={formatStat(stats.presentDays)}
-								emphasize
-							/>
-							<StatCard label="Sick days" value={formatStat(stats.sickDays)} />
-							<StatCard
-								label="Vacation"
-								value={formatStat(stats.vacationDays)}
-							/>
-							<StatCard
-								label="Duty from 2nd half"
-								value={formatStat(stats.dutyFromSecondHalf)}
-							/>
-							<StatCard
-								label="Negative points"
-								value={formatStat(stats.negativePoints)}
-							/>
-							<StatCard
-								label="Home quarantine"
-								value={formatStat(stats.homeQuarantine)}
-							/>
-							<StatCard
-								label="Other reason"
-								value={formatStat(stats.otherReason)}
-							/>
-						</div>
-
-						<Separator className="bg-border" />
-
-						<Table>
-							<TableHeader>
-								<TableRow className="border-border">
-									<TableHead className="text-muted-foreground">
-										Metric
-									</TableHead>
-									<TableHead className="text-right text-muted-foreground">
-										This year
-									</TableHead>
-									<TableHead className="text-right text-muted-foreground">
-										Last year
-									</TableHead>
-									<TableHead className="text-right text-muted-foreground">
-										Change
-									</TableHead>
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								<TableRow className="border-border">
-									<TableCell className="font-medium">Working days</TableCell>
-									<TableCell className="text-right">
-										{stats.workingDays}
-									</TableCell>
-									<TableCell className="text-right">
-										{stats.lastYearWorkingDays}
-									</TableCell>
-									<TableCell className="text-right">
-										<YoyIndicator pct={stats.yoyChangePct} />
-									</TableCell>
-								</TableRow>
-							</TableBody>
-						</Table>
-					</CardContent>
-				</Card>
+								<Table>
+									<TableHeader>
+										<TableRow className="border-border">
+											<TableHead className="text-muted-foreground">
+												Metric
+											</TableHead>
+											<TableHead className="text-right text-muted-foreground">
+												This year
+											</TableHead>
+											<TableHead className="text-right text-muted-foreground">
+												Last year
+											</TableHead>
+											<TableHead className="text-right text-muted-foreground">
+												Change
+											</TableHead>
+										</TableRow>
+									</TableHeader>
+									<TableBody>
+										<TableRow className="border-border">
+											<TableCell className="font-medium">Working days</TableCell>
+											<TableCell className="text-right">
+												{stats.workingDays}
+											</TableCell>
+											<TableCell className="text-right">
+												{stats.lastYearWorkingDays}
+											</TableCell>
+											<TableCell className="text-right">
+												<YoyIndicator pct={stats.yoyChangePct} />
+											</TableCell>
+										</TableRow>
+									</TableBody>
+								</Table>
+							</CardContent>
+						</Card>
+					</>
+				)}
 			</div>
 		</div>
 	);
