@@ -29,6 +29,7 @@ const FormIndexLazyRouteImport = createFileRoute('/form/')()
 const ForgotPasswordIndexLazyRouteImport =
   createFileRoute('/forgot-password/')()
 const AuditTrailIndexLazyRouteImport = createFileRoute('/audit-trail/')()
+const AttendanceIndexLazyRouteImport = createFileRoute('/attendance/')()
 const AboutIndexLazyRouteImport = createFileRoute('/about/')()
 const PostsPostIdLazyRouteImport = createFileRoute('/posts/$postId')()
 
@@ -110,6 +111,13 @@ const AuditTrailIndexLazyRoute = AuditTrailIndexLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/audit-trail/index.lazy').then((d) => d.Route),
 )
+const AttendanceIndexLazyRoute = AttendanceIndexLazyRouteImport.update({
+  id: '/attendance/',
+  path: '/attendance/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/attendance/index.lazy').then((d) => d.Route),
+)
 const AboutIndexLazyRoute = AboutIndexLazyRouteImport.update({
   id: '/about/',
   path: '/about/',
@@ -131,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
+  '/attendance/': typeof AttendanceIndexLazyRoute
   '/audit-trail/': typeof AuditTrailIndexLazyRoute
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
@@ -149,6 +158,7 @@ export interface FileRoutesByTo {
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login': typeof LoginIndexRoute
   '/about': typeof AboutIndexLazyRoute
+  '/attendance': typeof AttendanceIndexLazyRoute
   '/audit-trail': typeof AuditTrailIndexLazyRoute
   '/forgot-password': typeof ForgotPasswordIndexLazyRoute
   '/form': typeof FormIndexLazyRoute
@@ -168,6 +178,7 @@ export interface FileRoutesById {
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
+  '/attendance/': typeof AttendanceIndexLazyRoute
   '/audit-trail/': typeof AuditTrailIndexLazyRoute
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/posts/$postId'
     | '/login/'
     | '/about/'
+    | '/attendance/'
     | '/audit-trail/'
     | '/forgot-password/'
     | '/form/'
@@ -206,6 +218,7 @@ export interface FileRouteTypes {
     | '/posts/$postId'
     | '/login'
     | '/about'
+    | '/attendance'
     | '/audit-trail'
     | '/forgot-password'
     | '/form'
@@ -224,6 +237,7 @@ export interface FileRouteTypes {
     | '/posts/$postId'
     | '/login/'
     | '/about/'
+    | '/attendance/'
     | '/audit-trail/'
     | '/forgot-password/'
     | '/form/'
@@ -243,6 +257,7 @@ export interface RootRouteChildren {
   PostsPostIdLazyRoute: typeof PostsPostIdLazyRoute
   LoginIndexRoute: typeof LoginIndexRoute
   AboutIndexLazyRoute: typeof AboutIndexLazyRoute
+  AttendanceIndexLazyRoute: typeof AttendanceIndexLazyRoute
   AuditTrailIndexLazyRoute: typeof AuditTrailIndexLazyRoute
   ForgotPasswordIndexLazyRoute: typeof ForgotPasswordIndexLazyRoute
   FormIndexLazyRoute: typeof FormIndexLazyRoute
@@ -350,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuditTrailIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/attendance/': {
+      id: '/attendance/'
+      path: '/attendance'
+      fullPath: '/attendance/'
+      preLoaderRoute: typeof AttendanceIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/about/': {
       id: '/about/'
       path: '/about'
@@ -379,6 +401,7 @@ const rootRouteChildren: RootRouteChildren = {
   PostsPostIdLazyRoute: PostsPostIdLazyRoute,
   LoginIndexRoute: LoginIndexRoute,
   AboutIndexLazyRoute: AboutIndexLazyRoute,
+  AttendanceIndexLazyRoute: AttendanceIndexLazyRoute,
   AuditTrailIndexLazyRoute: AuditTrailIndexLazyRoute,
   ForgotPasswordIndexLazyRoute: ForgotPasswordIndexLazyRoute,
   FormIndexLazyRoute: FormIndexLazyRoute,
