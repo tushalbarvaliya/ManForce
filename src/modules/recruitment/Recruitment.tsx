@@ -1,10 +1,29 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { CalendarIcon, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+	AlertTriangle,
+	CalendarIcon,
+	Check,
+	Eye,
+	Pencil,
+	Plus,
+	Search,
+	Trash2,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
 
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -50,35 +69,234 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { recruitmentData } from "@/utils/recruitment.constant";
 
-export const recruitmentSchema = z.object({
-	title: z.string().min(2),
-	clientName: z.string().min(1),
-	projectName: z.string().min(2),
-	jobCategory: z.string().min(2),
-	department: z.string().min(2),
-	numberRequired: z.number().min(1),
-	recruitmentType: z.enum(["Local", "Overseas", "Redeployment"]),
-	priority: z.enum(["Critical", "High", "Medium", "Low"]),
-	expectedJoiningDate: z.date(),
-	requestedBy: z.string().min(2),
-	status: z.enum([
-		"Draft",
-		"Pending Approval",
-		"Approved",
-		"Recruitment Started",
-		"Closed",
-		"Cancelled",
-	]),
-});
+
+export const recruitmentSchema = z
+	.object({
+		// Commercial approval gate validation
+		gate1QuotationRef: z.string().min(1, "Required"),
+		gate2ClientApprovalDate: z.date().optional().nullable(),
+
+		// A · Trigger & recruitment type
+		triggerType: z.enum(["Trigger A", "Trigger B"]),
+		recruitmentType: z.enum(["Local", "Overseas", "Redeployment"]),
+		mobilizationPath: z.enum(["Direct", "Phased", "Standby Pool"]),
+
+		// B · Manpower requirement details
+		clientName: z.string().min(1),
+		projectSite: z.string().min(1),
+		contractRefNo: z.string().optional(),
+		jobCategory: z.string().min(1),
+		quantityRequired: z.number().min(1),
+		requiredStartDate: z.date(),
+		ratePerHour: z.string().optional(),
+		costResponsibility: z.enum(["Company Borne", "Client Borne", "Shared"]),
+		accommodationArrangement: z.enum([
+			"Company Camp",
+			"Client Provided",
+			"Self Arranged",
+		]),
+		specialRequirements: z.string().optional(),
+
+		// C · Overseas readiness (only when recruitmentType === "Overseas")
+		visaQuotaStatus: z
+			.enum(["Available", "Not Available", "Pending"])
+			.optional(),
+		attestationRequired: z.enum(["Yes", "No"]).optional(),
+		sourcingAgency: z.string().optional(),
+
+		// D · Approval & authorization
+		raisedBy: z.string().min(1),
+		authorizedBy: z.string().min(1),
+		requirementDate: z.date(),
+
+		status: z.enum([
+			"Draft",
+			"Pending Approval",
+			"Approved",
+			"Recruitment Started",
+			"Closed",
+			"Cancelled",
+		]),
+	})
+	.refine(
+		(data) =>
+			data.triggerType !== "Trigger B" || !!data.gate2ClientApprovalDate,
+		{
+			message: "Gate 2 client approval date is required for Trigger B",
+			path: ["gate2ClientApprovalDate"],
+		},
+	);
 
 export type RecruitmentFormValues = z.infer<typeof recruitmentSchema>;
 
-type RecruitmentRequest = (typeof recruitmentData)[number];
+interface RecruitmentRequest {
+	requestNo: string;
+	gate1QuotationRef: string;
+	gate2ClientApprovalDate: string | null;
+	triggerType: "Trigger A" | "Trigger B";
+	recruitmentType: "Local" | "Overseas" | "Redeployment";
+	mobilizationPath: "Direct" | "Phased" | "Standby Pool";
+	clientName: string;
+	projectSite: string;
+	contractRefNo: string;
+	jobCategory: string;
+	quantityRequired: number;
+	requiredStartDate: string;
+	ratePerHour: string;
+	costResponsibility: "Company Borne" | "Client Borne" | "Shared";
+	accommodationArrangement:
+		| "Company Camp"
+		| "Client Provided"
+		| "Self Arranged";
+	specialRequirements: string;
+	visaQuotaStatus: "Available" | "Not Available" | "Pending" | null;
+	attestationRequired: "Yes" | "No" | null;
+	sourcingAgency: string | null;
+	raisedBy: string;
+	authorizedBy: string;
+	requirementDate: string;
+	status:
+		| "Draft"
+		| "Pending Approval"
+		| "Approved"
+		| "Recruitment Started"
+		| "Closed"
+		| "Cancelled";
+}
 
-function parseDateString(value: string): Date {
+const RECRUITMENT_DATA: RecruitmentRequest[] = [
+	{
+		requestNo: "MF/REQ/2026/001",
+		gate1QuotationRef: "MF/QT/2026/041",
+		gate2ClientApprovalDate: "10/01/2026",
+		triggerType: "Trigger B",
+		recruitmentType: "Local",
+		mobilizationPath: "Direct",
+		clientName: "QD-SBG Construction",
+		projectSite: "PWA DS140-P04",
+		contractRefNo: "QDSBG/PWA/MPC/MTC/2025/0002",
+		jobCategory: "Rigger",
+		quantityRequired: 12,
+		requiredStartDate: "15/02/2026",
+		ratePerHour: "18 QAR/hr",
+		costResponsibility: "Company Borne",
+		accommodationArrangement: "Company Camp",
+		specialRequirements: "NEBOSH certification required for 2 riggers.",
+		visaQuotaStatus: "Not Available",
+		attestationRequired: "No",
+		sourcingAgency: "In-house",
+		raisedBy: "Ops Coordination",
+		authorizedBy: "Ahmed Al-Farsi",
+		requirementDate: "05/01/2026",
+		status: "Recruitment Started",
+	},
+	{
+		requestNo: "MF/REQ/2026/002",
+		gate1QuotationRef: "MF/QT/2026/052",
+		gate2ClientApprovalDate: null,
+		triggerType: "Trigger A",
+		recruitmentType: "Overseas",
+		mobilizationPath: "Phased",
+		clientName: "Global Manufacturing Ltd.",
+		projectSite: "Ras Laffan Expansion",
+		contractRefNo: "GML/RL/2026/0011",
+		jobCategory: "Electrician",
+		quantityRequired: 25,
+		requiredStartDate: "01/04/2026",
+		ratePerHour: "1,850 QAR/mo",
+		costResponsibility: "Client Borne",
+		accommodationArrangement: "Client Provided",
+		specialRequirements: "Valid GCC electrical license preferred.",
+		visaQuotaStatus: "Pending",
+		attestationRequired: "Yes",
+		sourcingAgency: "Manforce Overseas Sourcing",
+		raisedBy: "Planning Desk",
+		authorizedBy: "Sara Ibrahim",
+		requirementDate: "12/01/2026",
+		status: "Pending Approval",
+	},
+	{
+		requestNo: "MF/REQ/2026/003",
+		gate1QuotationRef: "MF/QT/2026/060",
+		gate2ClientApprovalDate: "20/01/2026",
+		triggerType: "Trigger B",
+		recruitmentType: "Redeployment",
+		mobilizationPath: "Standby Pool",
+		clientName: "FinEdge Bank",
+		projectSite: "HQ Fit-out Phase 2",
+		contractRefNo: "FEB/HQ/2026/0004",
+		jobCategory: "Mason",
+		quantityRequired: 6,
+		requiredStartDate: "01/03/2026",
+		ratePerHour: "16 QAR/hr",
+		costResponsibility: "Shared",
+		accommodationArrangement: "Self Arranged",
+		specialRequirements: "",
+		visaQuotaStatus: "Not Available",
+		attestationRequired: "No",
+		sourcingAgency: "In-house",
+		raisedBy: "Site Supervisor",
+		authorizedBy: "Ahmed Al-Farsi",
+		requirementDate: "18/01/2026",
+		status: "Approved",
+	},
+	{
+		requestNo: "MF/REQ/2026/004",
+		gate1QuotationRef: "MF/QT/2026/033",
+		gate2ClientApprovalDate: null,
+		triggerType: "Trigger A",
+		recruitmentType: "Local",
+		mobilizationPath: "Direct",
+		clientName: "TechVision Inc.",
+		projectSite: "Data Center Build",
+		contractRefNo: "TVI/DC/2025/0090",
+		jobCategory: "Helper",
+		quantityRequired: 8,
+		requiredStartDate: "10/02/2026",
+		ratePerHour: "12 QAR/hr",
+		costResponsibility: "Company Borne",
+		accommodationArrangement: "Company Camp",
+		specialRequirements: "",
+		visaQuotaStatus: "Not Available",
+		attestationRequired: "No",
+		sourcingAgency: "In-house",
+		raisedBy: "Ops Coordination",
+		authorizedBy: "Sara Ibrahim",
+		requirementDate: "02/01/2026",
+		status: "Draft",
+	},
+	{
+		requestNo: "MF/REQ/2026/005",
+		gate1QuotationRef: "MF/QT/2025/210",
+		gate2ClientApprovalDate: "28/12/2025",
+		triggerType: "Trigger B",
+		recruitmentType: "Overseas",
+		mobilizationPath: "Phased",
+		clientName: "Nova Solutions",
+		projectSite: "Port Expansion Package 3",
+		contractRefNo: "NS/PE3/2025/0077",
+		jobCategory: "Welder",
+		quantityRequired: 15,
+		requiredStartDate: "05/01/2026",
+		ratePerHour: "2,100 QAR/mo",
+		costResponsibility: "Client Borne",
+		accommodationArrangement: "Client Provided",
+		specialRequirements: "AWS certification mandatory.",
+		visaQuotaStatus: "Available",
+		attestationRequired: "Yes",
+		sourcingAgency: "Al Wasl Manpower Agency",
+		raisedBy: "Planning Desk",
+		authorizedBy: "Ahmed Al-Farsi",
+		requirementDate: "20/12/2025",
+		status: "Closed",
+	},
+];
+
+function parseDateString(value: string | null | undefined): Date | undefined {
+	if (!value) return undefined;
 	const parts = value.split("/");
 	if (parts.length === 3) {
 		const [day, month, year] = parts.map(Number);
@@ -86,25 +304,35 @@ function parseDateString(value: string): Date {
 		if (!Number.isNaN(parsed.getTime())) return parsed;
 	}
 	const fallback = new Date(value);
-	return Number.isNaN(fallback.getTime()) ? new Date() : fallback;
+	return Number.isNaN(fallback.getTime()) ? undefined : fallback;
 }
 
 function mapRequestToFormValues(
 	request: RecruitmentRequest,
 ): RecruitmentFormValues {
 	return {
-		title: request.title,
-		clientName: request.client,
-		projectName: request.project,
+		gate1QuotationRef: request.gate1QuotationRef,
+		gate2ClientApprovalDate: parseDateString(request.gate2ClientApprovalDate),
+		triggerType: request.triggerType,
+		recruitmentType: request.recruitmentType,
+		mobilizationPath: request.mobilizationPath,
+		clientName: request.clientName,
+		projectSite: request.projectSite,
+		contractRefNo: request.contractRefNo,
 		jobCategory: request.jobCategory,
-		department: request.department,
-		numberRequired: request.numberRequired,
-		recruitmentType:
-			request.recruitmentType as RecruitmentFormValues["recruitmentType"],
-		priority: request.priority as RecruitmentFormValues["priority"],
-		expectedJoiningDate: parseDateString(request.expectedJoiningDate),
-		requestedBy: request.requestedBy,
-		status: request.status as RecruitmentFormValues["status"],
+		quantityRequired: request.quantityRequired,
+		requiredStartDate: parseDateString(request.requiredStartDate) as Date,
+		ratePerHour: request.ratePerHour,
+		costResponsibility: request.costResponsibility,
+		accommodationArrangement: request.accommodationArrangement,
+		specialRequirements: request.specialRequirements,
+		visaQuotaStatus: request.visaQuotaStatus ?? undefined,
+		attestationRequired: request.attestationRequired ?? undefined,
+		sourcingAgency: request.sourcingAgency ?? undefined,
+		raisedBy: request.raisedBy,
+		authorizedBy: request.authorizedBy,
+		requirementDate: parseDateString(request.requirementDate) as Date,
+		status: request.status,
 	};
 }
 
@@ -114,14 +342,10 @@ const clients = [
 	"Nova Solutions",
 	"TechVision Inc.",
 	"FinEdge Bank",
+	"QD-SBG Construction",
 ];
 
-const priorityBadge: Record<string, string> = {
-	Critical: "bg-destructive text-destructive-foreground border-destructive",
-	High: "bg-accent text-accent-foreground border-accent",
-	Medium: "bg-secondary text-secondary-foreground border-secondary",
-	Low: "bg-transparent text-muted-foreground border-border",
-};
+const authorizers = ["Ahmed Al-Farsi", "Sara Ibrahim", "Operations Head"];
 
 const statusBadge: Record<string, string> = {
 	Draft: "bg-transparent text-muted-foreground border-dashed border-border",
@@ -139,14 +363,12 @@ function Badge({
 	variant,
 }: {
 	value: string;
-	variant: "priority" | "status" | "outline";
+	variant: "status" | "outline";
 }) {
 	const styles =
-		variant === "priority"
-			? priorityBadge[value]
-			: variant === "status"
-				? statusBadge[value]
-				: "bg-transparent text-muted-foreground border-border";
+		variant === "status"
+			? statusBadge[value]
+			: "bg-transparent text-muted-foreground border-border";
 
 	return (
 		<span
@@ -164,12 +386,10 @@ function RecruitmentPage() {
 	const [search, setSearch] = useState("");
 	const [recruitmentType, setRecruitmentType] = useState("all");
 	const [status, setStatus] = useState("all");
-	const [priority] = useState("all");
-	const [gate] = useState("all");
 	const [open, setOpen] = useState(false);
 
 	const [requests, setRequests] =
-		useState<RecruitmentRequest[]>(recruitmentData);
+		useState<RecruitmentRequest[]>(RECRUITMENT_DATA);
 
 	const [selectedRequest, setSelectedRequest] =
 		useState<RecruitmentRequest | null>(null);
@@ -178,17 +398,61 @@ function RecruitmentPage() {
 		null,
 	);
 
-	const handleDeleteRequest = (request: RecruitmentRequest) => {
+	const [deleteRequest, setDeleteRequest] = useState<RecruitmentRequest | null>(
+		null,
+	);
+
+	const handleConfirmDelete = () => {
+		if (!deleteRequest) return;
 		setRequests((prev) =>
-			prev.filter((item) => item.requestNo !== request.requestNo),
+			prev.filter((item) => item.requestNo !== deleteRequest.requestNo),
 		);
+		setDeleteRequest(null);
 	};
 
+	const nextRequestNo = () => {
+		const n = requests.length + 1;
+		return `MF/REQ/2026/${String(n).padStart(3, "0")}`;
+	};
+
+	const formValuesToRequest = (
+		data: Partial<RecruitmentFormValues>,
+		requestNo: string,
+	): RecruitmentRequest => ({
+		requestNo,
+		gate1QuotationRef: data.gate1QuotationRef ?? "",
+		gate2ClientApprovalDate: data.gate2ClientApprovalDate
+			? format(data.gate2ClientApprovalDate, "dd/MM/yyyy")
+			: null,
+		triggerType: data.triggerType ?? "Trigger A",
+		recruitmentType: data.recruitmentType ?? "Local",
+		mobilizationPath: data.mobilizationPath ?? "Direct",
+		clientName: data.clientName ?? "",
+		projectSite: data.projectSite ?? "",
+		contractRefNo: data.contractRefNo ?? "",
+		jobCategory: data.jobCategory ?? "",
+		quantityRequired: data.quantityRequired ?? 0,
+		requiredStartDate: data.requiredStartDate
+			? format(data.requiredStartDate, "dd/MM/yyyy")
+			: "",
+		ratePerHour: data.ratePerHour ?? "",
+		costResponsibility: data.costResponsibility ?? "Company Borne",
+		accommodationArrangement: data.accommodationArrangement ?? "Company Camp",
+		specialRequirements: data.specialRequirements ?? "",
+		visaQuotaStatus: data.visaQuotaStatus ?? null,
+		attestationRequired: data.attestationRequired ?? null,
+		sourcingAgency: data.sourcingAgency ?? null,
+		raisedBy: data.raisedBy ?? "",
+		authorizedBy: data.authorizedBy ?? "",
+		requirementDate: data.requirementDate
+			? format(data.requirementDate, "dd/MM/yyyy")
+			: format(new Date(), "dd/MM/yyyy"),
+		status: data.status ?? "Draft",
+	});
+
 	const handleAddRecruitment = (data: RecruitmentFormValues) => {
-		console.log(data);
-
-		// API call
-
+		const newRequest = formValuesToRequest(data, nextRequestNo());
+		setRequests((prev) => [newRequest, ...prev]);
 		setOpen(false);
 	};
 
@@ -198,30 +462,37 @@ function RecruitmentPage() {
 		setRequests((prev) =>
 			prev.map((item) =>
 				item.requestNo === editRequest.requestNo
-					? {
-							...item,
-							title: data.title,
-							client: data.clientName,
-							project: data.projectName,
-							jobCategory: data.jobCategory,
-							department: data.department,
-							numberRequired: data.numberRequired,
-							recruitmentType: data.recruitmentType,
-							priority: data.priority,
-							expectedJoiningDate: format(
-								data.expectedJoiningDate,
-								"dd/MM/yyyy",
-							),
-							requestedBy: data.requestedBy,
-							status: data.status,
-						}
+					? formValuesToRequest(data, editRequest.requestNo)
 					: item,
 			),
 		);
 
-		// API call (update)
-
 		setEditRequest(null);
+	};
+
+	const handleSaveDraft = (
+		data: Partial<RecruitmentFormValues>,
+		existingRequestNo?: string,
+	) => {
+		const draftData: Partial<RecruitmentFormValues> = {
+			...data,
+			status: "Draft",
+		};
+
+		if (existingRequestNo) {
+			setRequests((prev) =>
+				prev.map((item) =>
+					item.requestNo === existingRequestNo
+						? formValuesToRequest(draftData, existingRequestNo)
+						: item,
+				),
+			);
+			setEditRequest(null);
+		} else {
+			const newRequest = formValuesToRequest(draftData, nextRequestNo());
+			setRequests((prev) => [newRequest, ...prev]);
+			setOpen(false);
+		}
 	};
 
 	const filteredRecruitments = useMemo(() => {
@@ -230,30 +501,19 @@ function RecruitmentPage() {
 
 			const matchesSearch =
 				item.requestNo.toLowerCase().includes(searchText) ||
-				item.title.toLowerCase().includes(searchText) ||
-				item.client.toLowerCase().includes(searchText) ||
-				item.project.toLowerCase().includes(searchText) ||
-				item.department.toLowerCase().includes(searchText) ||
+				item.clientName.toLowerCase().includes(searchText) ||
+				item.projectSite.toLowerCase().includes(searchText) ||
 				item.jobCategory.toLowerCase().includes(searchText) ||
-				item.requestedBy.toLowerCase().includes(searchText);
+				item.raisedBy.toLowerCase().includes(searchText);
 
 			const matchesType =
 				recruitmentType === "all" || item.recruitmentType === recruitmentType;
 
 			const matchesStatus = status === "all" || item.status === status;
 
-			const matchesPriority = priority === "all" || item.priority === priority;
-			const matchesGate = gate === "all" || item.gate === gate;
-
-			return (
-				matchesSearch &&
-				matchesType &&
-				matchesStatus &&
-				matchesPriority &&
-				matchesGate
-			);
+			return matchesSearch && matchesType && matchesStatus;
 		});
-	}, [requests, search, recruitmentType, status, priority, gate]);
+	}, [requests, search, recruitmentType, status]);
 
 	return (
 		<div className="min-h-screen bg-background text-foreground transition-colors duration-200">
@@ -262,6 +522,7 @@ function RecruitmentPage() {
 					open={open}
 					onOpenChange={setOpen}
 					onSubmit={handleAddRecruitment}
+					onSaveDraft={(data) => handleSaveDraft(data)}
 				/>
 
 				<div className="grid gap-4 md:grid-cols-3 mb-6">
@@ -313,6 +574,7 @@ function RecruitmentPage() {
 						open={!!editRequest}
 						onOpenChange={(open) => !open && setEditRequest(null)}
 						onSubmit={handleEditSubmit}
+						onSaveDraft={(data) => handleSaveDraft(data, editRequest.requestNo)}
 						defaultValues={mapRequestToFormValues(editRequest)}
 						title="Edit recruitment request"
 						submitLabel="Save changes"
@@ -398,19 +660,18 @@ function RecruitmentPage() {
 								<TableHeader className="bg-muted/60">
 									<TableRow>
 										<TableHead>Request no</TableHead>
-										<TableHead>Title</TableHead>
 										<TableHead>Client</TableHead>
-										<TableHead>Project</TableHead>
+										<TableHead>Project / Site</TableHead>
 										<TableHead>Job category</TableHead>
-										<TableHead>Department</TableHead>
-										<TableHead className="text-center">Required</TableHead>
-										<TableHead>Type</TableHead>
-										<TableHead>Gate</TableHead>
-										<TableHead>Priority</TableHead>
-										<TableHead>Expected joining</TableHead>
-										<TableHead>Requested by</TableHead>
+										<TableHead className="text-center">Qty</TableHead>
+										<TableHead>Trigger type</TableHead>
+										<TableHead>Recruitment type</TableHead>
+										<TableHead>Mobilization path</TableHead>
+										<TableHead>Required start</TableHead>
+										<TableHead>Gate 1</TableHead>
+										<TableHead>Gate 2</TableHead>
 										<TableHead>Status</TableHead>
-										<TableHead className="sticky right-0  text-right bg-background">
+										<TableHead className="sticky right-0 text-right bg-background">
 											Actions
 										</TableHead>
 									</TableRow>
@@ -426,21 +687,23 @@ function RecruitmentPage() {
 												<TableCell className="font-medium text-foreground">
 													{request.requestNo}
 												</TableCell>
-												<TableCell>{request.title}</TableCell>
 												<TableCell className="text-muted-foreground">
-													{request.client}
+													{request.clientName}
 												</TableCell>
 												<TableCell className="text-muted-foreground">
-													{request.project}
+													{request.projectSite}
 												</TableCell>
 												<TableCell className="text-muted-foreground">
 													{request.jobCategory}
 												</TableCell>
-												<TableCell className="text-muted-foreground">
-													{request.department}
-												</TableCell>
 												<TableCell className="text-center tabular-nums">
-													{request.numberRequired}
+													{request.quantityRequired}
+												</TableCell>
+												<TableCell>
+													<Badge
+														value={request.triggerType}
+														variant="outline"
+													/>
 												</TableCell>
 												<TableCell>
 													<Badge
@@ -449,16 +712,16 @@ function RecruitmentPage() {
 													/>
 												</TableCell>
 												<TableCell className="text-muted-foreground">
-													{request.gate}
-												</TableCell>
-												<TableCell>
-													<Badge value={request.priority} variant="priority" />
+													{request.mobilizationPath}
 												</TableCell>
 												<TableCell className="text-muted-foreground tabular-nums">
-													{request.expectedJoiningDate}
+													{request.requiredStartDate}
 												</TableCell>
-												<TableCell className="text-muted-foreground">
-													{request.requestedBy}
+												<TableCell className="text-muted-foreground tabular-nums">
+													{request.gate1QuotationRef?<Check />:"N/A"}
+												</TableCell>
+												<TableCell className="text-muted-foreground tabular-nums">
+													{request.gate2ClientApprovalDate?<Check />:"N/A"}
 												</TableCell>
 												<TableCell>
 													<Badge value={request.status} variant="status" />
@@ -490,7 +753,7 @@ function RecruitmentPage() {
 															variant="ghost"
 															size="icon"
 															className="h-8 w-8 text-muted-foreground hover:text-destructive"
-															onClick={() => handleDeleteRequest(request)}
+															onClick={() => setDeleteRequest(request)}
 															aria-label={`Delete ${request.requestNo}`}
 														>
 															<Trash2 className="h-4 w-4" />
@@ -502,7 +765,7 @@ function RecruitmentPage() {
 									) : (
 										<TableRow className="hover:bg-transparent">
 											<TableCell
-												colSpan={14}
+												colSpan={11}
 												className="h-32 text-center text-muted-foreground/60"
 											>
 												No recruitment requests found.
@@ -519,7 +782,7 @@ function RecruitmentPage() {
 					open={!!selectedRequest}
 					onOpenChange={(open) => !open && setSelectedRequest(null)}
 				>
-					<DialogContent className="max-w-2xl border-border bg-card">
+					<DialogContent className="w-[95vw] sm:w-[90vw] md:min-w-[80%] max-w-5xl max-h-[90vh] overflow-hidden border-border bg-card p-4 sm:p-6">
 						<DialogHeader>
 							<DialogTitle className="text-lg font-semibold">
 								Recruitment request details
@@ -527,60 +790,187 @@ function RecruitmentPage() {
 						</DialogHeader>
 
 						{selectedRequest && (
-							<div className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
-								<Detail label="Request no" value={selectedRequest.requestNo} />
-								<Detail label="Title" value={selectedRequest.title} />
-								<Detail label="Client" value={selectedRequest.client} />
-								<Detail label="Project" value={selectedRequest.project} />
-								<Detail
-									label="Job category"
-									value={selectedRequest.jobCategory}
-								/>
-								<Detail label="Department" value={selectedRequest.department} />
-								<Detail
-									label="Number required"
-									value={selectedRequest.numberRequired}
-								/>
-								<Detail
-									label="Recruitment type"
-									value={selectedRequest.recruitmentType}
-								/>
-								<Detail
-									label="Priority"
-									value={
-										<Badge
-											value={selectedRequest.priority}
-											variant="priority"
-										/>
-									}
-								/>
-								<Detail
-									label="Expected joining"
-									value={selectedRequest.expectedJoiningDate}
-								/>
-								<Detail
-									label="Requested by"
-									value={selectedRequest.requestedBy}
-								/>
-								<Detail
-									label="Status"
-									value={
-										<Badge value={selectedRequest.status} variant="status" />
-									}
-								/>
-
-								{selectedRequest.rejectionReason && (
-									<div className="col-span-2 border-t border-border pt-4">
+							<div className="max-h-[65vh] sm:max-h-[70vh] space-y-6 overflow-y-auto pr-1 text-sm">
+								<section className="space-y-3 rounded-2xl border border-border bg-muted/40 p-4">
+									<SectionHeading step="G" title="Commercial approval gate" />
+									<div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
 										<Detail
-											label="Rejection reason"
-											value={selectedRequest.rejectionReason}
+											label="Gate 1 — Quotation ref."
+											value={selectedRequest.gate1QuotationRef}
+										/>
+										<Detail
+											label="Gate 2 — Client approval date"
+											value={selectedRequest.gate2ClientApprovalDate ?? "—"}
 										/>
 									</div>
-								)}
+									{selectedRequest.triggerType === "Trigger B" &&
+										!selectedRequest.gate2ClientApprovalDate && (
+											<div className="flex items-start gap-2 rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-muted-foreground">
+												<AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+												<span>
+													Gate 2 not confirmed — mobilization will be blocked
+													until validated.
+												</span>
+											</div>
+										)}
+								</section>
+
+								<section className="space-y-3">
+									<SectionHeading step="A" title="Trigger & recruitment type" />
+									<div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+										<Detail
+											label="Trigger type"
+											value={selectedRequest.triggerType}
+										/>
+										<Detail
+											label="Recruitment type"
+											value={
+												<Badge
+													value={selectedRequest.recruitmentType}
+													variant="outline"
+												/>
+											}
+										/>
+										<Detail
+											label="Mobilization path"
+											value={selectedRequest.mobilizationPath}
+										/>
+									</div>
+								</section>
+
+								<div className="h-px bg-border" />
+
+								<section className="space-y-3">
+									<SectionHeading
+										step="B"
+										title="Manpower requirement details"
+									/>
+									<div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+										<Detail
+											label="Client name"
+											value={selectedRequest.clientName}
+										/>
+										<Detail
+											label="Project / site"
+											value={selectedRequest.projectSite}
+										/>
+										<Detail
+											label="Contract ref. no"
+											value={selectedRequest.contractRefNo || "—"}
+										/>
+										<Detail
+											label="Job category / trade"
+											value={selectedRequest.jobCategory}
+										/>
+										<Detail
+											label="Quantity required"
+											value={selectedRequest.quantityRequired}
+										/>
+										<Detail
+											label="Required start date"
+											value={selectedRequest.requiredStartDate}
+										/>
+										<Detail
+											label="Rate (QAR)"
+											value={selectedRequest.ratePerHour || "—"}
+										/>
+										<Detail
+											label="Cost responsibility"
+											value={selectedRequest.costResponsibility}
+										/>
+										<Detail
+											label="Accommodation arrangement"
+											value={selectedRequest.accommodationArrangement}
+										/>
+									</div>
+									{selectedRequest.specialRequirements && (
+										<Detail
+											label="Special requirements / notes"
+											value={selectedRequest.specialRequirements}
+										/>
+									)}
+								</section>
+
+								<div className="h-px bg-border" />
+								<section className="space-y-3">
+									<SectionHeading step="C" title="Overseas readiness" />
+									<div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+										<Detail
+											label="Visa quota status"
+											value={selectedRequest.visaQuotaStatus ?? "—"}
+										/>
+										<Detail
+											label="Attestation required?"
+											value={selectedRequest.attestationRequired ?? "—"}
+										/>
+										<Detail
+											label="Sourcing agency"
+											value={selectedRequest.sourcingAgency ?? "—"}
+										/>
+									</div>
+								</section>
+
+								<div className="h-px bg-border" />
+
+								<section className="space-y-3">
+									<SectionHeading step="D" title="Approval & authorization" />
+									<div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+										<Detail
+											label="Raised by"
+											value={selectedRequest.raisedBy}
+										/>
+										<Detail
+											label="Authorized by"
+											value={selectedRequest.authorizedBy}
+										/>
+										<Detail
+											label="Requirement date"
+											value={selectedRequest.requirementDate}
+										/>
+										<Detail
+											label="Status"
+											value={
+												<Badge
+													value={selectedRequest.status}
+													variant="status"
+												/>
+											}
+										/>
+									</div>
+								</section>
 							</div>
 						)}
 					</DialogContent>
 				</Dialog>
+
+				<AlertDialog
+					open={!!deleteRequest}
+					onOpenChange={(open) => !open && setDeleteRequest(null)}
+				>
+					<AlertDialogContent className="w-[95vw] sm:w-auto border-border bg-card">
+						<AlertDialogHeader>
+							<AlertDialogTitle>Delete recruitment request?</AlertDialogTitle>
+							<AlertDialogDescription>
+								This will permanently remove request{" "}
+								<span className="font-medium text-foreground">
+									{deleteRequest?.requestNo}
+								</span>{" "}
+								for {deleteRequest?.clientName}. This action cannot be undone.
+							</AlertDialogDescription>
+						</AlertDialogHeader>
+						<AlertDialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:gap-0">
+							<AlertDialogCancel className="w-full sm:w-auto">
+								Cancel
+							</AlertDialogCancel>
+							<AlertDialogAction
+								onClick={handleConfirmDelete}
+								className="w-full sm:w-auto bg-destructive text-destructive-foreground hover:bg-destructive/90"
+							>
+								Delete
+							</AlertDialogAction>
+						</AlertDialogFooter>
+					</AlertDialogContent>
+				</AlertDialog>
 			</div>
 		</div>
 	);
@@ -588,35 +978,48 @@ function RecruitmentPage() {
 
 function Detail({ label, value }: { label: string; value: React.ReactNode }) {
 	return (
-		<div>
+		<div className="min-w-0">
 			<p className="text-muted-foreground/60 text-xs uppercase tracking-wide">
 				{label}
 			</p>
-			<p className="font-medium text-foreground mt-0.5">{value}</p>
+			<p className="font-medium text-foreground mt-0.5 wrap-break-word">{value}</p>
 		</div>
 	);
 }
+
 
 type RecruitmentFormDialogProps = {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onSubmit: (data: RecruitmentFormValues) => void;
+	onSaveDraft?: (data: Partial<RecruitmentFormValues>) => void;
 	defaultValues?: Partial<RecruitmentFormValues>;
 	title: string;
 	submitLabel: string;
 };
 
 const defaultAddValues: RecruitmentFormValues = {
-	title: "",
-	clientName: "",
-	projectName: "",
-	jobCategory: "",
-	department: "",
-	numberRequired: 1,
+	gate1QuotationRef: "",
+	gate2ClientApprovalDate: null,
+	triggerType: "Trigger A",
 	recruitmentType: "Local",
-	priority: "Medium",
-	expectedJoiningDate: undefined as unknown as Date,
-	requestedBy: "",
+	mobilizationPath: "Direct",
+	clientName: "",
+	projectSite: "",
+	contractRefNo: "",
+	jobCategory: "",
+	quantityRequired: 1,
+	requiredStartDate: undefined as unknown as Date,
+	ratePerHour: "",
+	costResponsibility: "Company Borne",
+	accommodationArrangement: "Company Camp",
+	specialRequirements: "",
+	visaQuotaStatus: undefined,
+	attestationRequired: undefined,
+	sourcingAgency: "",
+	raisedBy: "",
+	authorizedBy: "",
+	requirementDate: new Date(),
 	status: "Draft",
 };
 
@@ -624,6 +1027,7 @@ export function RecruitmentFormDialog({
 	open,
 	onOpenChange,
 	onSubmit,
+	onSaveDraft,
 	defaultValues,
 	title,
 	submitLabel,
@@ -633,8 +1037,19 @@ export function RecruitmentFormDialog({
 		defaultValues: { ...defaultAddValues, ...defaultValues },
 	});
 
+	const triggerType = form.watch("triggerType");
+	const gate2Date = form.watch("gate2ClientApprovalDate");
+
 	const handleSubmit = (values: RecruitmentFormValues) => {
 		onSubmit(values);
+		form.reset();
+		onOpenChange(false);
+	};
+
+	const handleSaveDraft = () => {
+		if (!onSaveDraft) return;
+		const values = form.getValues();
+		onSaveDraft({ ...values, status: "Draft" });
 		form.reset();
 		onOpenChange(false);
 	};
@@ -645,8 +1060,8 @@ export function RecruitmentFormDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-2xl gap-0 border-border p-0 bg-card">
-				<DialogHeader className="border-b border-border px-6 py-4">
+			<DialogContent className="w-[95vw] sm:w-[90vw]  md:min-w-[80%] max-w-5xl max-h-[90vh] gap-0 border-border p-0 bg-card overflow-hidden">
+				<DialogHeader className="border-b border-border px-4 sm:px-6 py-4">
 					<DialogTitle className="text-lg font-semibold tracking-tight">
 						{title}
 					</DialogTitle>
@@ -657,21 +1072,31 @@ export function RecruitmentFormDialog({
 						onSubmit={form.handleSubmit(handleSubmit)}
 						className="flex flex-col"
 					>
-						<div className="max-h-[65vh] space-y-8 overflow-y-auto px-6 py-6">
-							{/* Section 1 — role basics */}
-							<section className="space-y-4">
-								<SectionHeading step="1" title="Role details" />
+						<div className="max-h-[60vh] sm:max-h-[70vh] space-y-8 overflow-y-auto px-4 sm:px-6 py-4 sm:py-6">
+							<section className="space-y-4 rounded-2xl border border-border bg-muted/40 p-4">
+								<div>
+									<h3 className="text-sm font-semibold text-foreground">
+										Commercial approval gate validation
+									</h3>
+									<p className="text-xs text-muted-foreground">
+										Requirement cannot be activated without Gate 1 (company
+										quotation) and Gate 2 (client approval) confirmation.
+										Required for Trigger B.
+									</p>
+								</div>
 
-								<div className="grid grid-cols-1 gap-4">
+								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 									<FormField
 										control={form.control}
-										name="title"
+										name="gate1QuotationRef"
 										render={({ field }) => (
 											<FormItem>
-												<FormLabel className={labelClass}>Title</FormLabel>
+												<FormLabel className={labelClass}>
+													Gate 1 — company quotation ref. no *
+												</FormLabel>
 												<FormControl>
 													<Input
-														placeholder="Senior frontend developer"
+														placeholder="e.g. MF/QT/2026/041"
 														className={fieldClass}
 														{...field}
 													/>
@@ -680,55 +1105,69 @@ export function RecruitmentFormDialog({
 											</FormItem>
 										)}
 									/>
-								</div>
 
-								<div className="grid grid-cols-2 gap-4">
 									<FormField
 										control={form.control}
-										name="jobCategory"
+										name="gate2ClientApprovalDate"
 										render={({ field }) => (
-											<FormItem>
+											<FormItem className="flex flex-col">
 												<FormLabel className={labelClass}>
-													Job category
+													Gate 2 — client approval confirmation date
 												</FormLabel>
-												<FormControl>
-													<Input className={fieldClass} {...field} />
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-
-									<FormField
-										control={form.control}
-										name="department"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel className={labelClass}>Department</FormLabel>
-												<FormControl>
-													<Input className={fieldClass} {...field} />
-												</FormControl>
+												<Popover>
+													<PopoverTrigger asChild>
+														<FormControl>
+															<Button
+																type="button"
+																variant="outline"
+																className={`justify-start font-normal ${fieldClass}`}
+															>
+																<CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
+																<span className="truncate">
+																	{field.value
+																		? format(field.value, "dd/MM/yyyy")
+																		: "Leave blank for Trigger A"}
+																</span>
+															</Button>
+														</FormControl>
+													</PopoverTrigger>
+													<PopoverContent className="w-auto p-0">
+														<Calendar
+															mode="single"
+															selected={field.value ?? undefined}
+															onSelect={field.onChange}
+														/>
+													</PopoverContent>
+												</Popover>
 												<FormMessage />
 											</FormItem>
 										)}
 									/>
 								</div>
+
+								{triggerType === "Trigger B" && !gate2Date && (
+									<div className="flex items-start gap-2 rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-muted-foreground">
+										<AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+										<span>
+											Gate 2 not confirmed — mobilization will be blocked until
+											validated.
+										</span>
+									</div>
+								)}
 							</section>
 
-							<div className="h-px bg-muted" />
-
-							{/* Section 2 — client and project */}
+							{/* Section A — trigger & recruitment type */}
 							<section className="space-y-4">
-								<SectionHeading step="2" title="Client and project" />
+								<SectionHeading step="A" title="Trigger & recruitment type" />
 
-								<div className="grid grid-cols-2 gap-4">
+								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 									<FormField
 										control={form.control}
-										name="clientName"
+										name="triggerType"
 										render={({ field }) => (
 											<FormItem>
 												<FormLabel className={labelClass}>
-													Client name
+													Trigger type *
 												</FormLabel>
 												<Select
 													onValueChange={field.onChange}
@@ -736,66 +1175,18 @@ export function RecruitmentFormDialog({
 												>
 													<FormControl>
 														<SelectTrigger className={`${fieldClass} w-full`}>
-															<SelectValue placeholder="Select client" />
+															<SelectValue />
 														</SelectTrigger>
 													</FormControl>
 													<SelectContent>
-														{clients.map((client) => (
-															<SelectItem key={client} value={client}>
-																{client}
-															</SelectItem>
-														))}
+														<SelectItem value="Trigger A">
+															Trigger A — Proactive planning
+														</SelectItem>
+														<SelectItem value="Trigger B">
+															Trigger B — Client confirmed
+														</SelectItem>
 													</SelectContent>
 												</Select>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-
-									<FormField
-										control={form.control}
-										name="projectName"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel className={labelClass}>
-													Project name
-												</FormLabel>
-												<FormControl>
-													<Input className={fieldClass} {...field} />
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-								</div>
-							</section>
-
-							<div className="h-px bg-muted" />
-
-							{/* Section 3 — sourcing parameters */}
-							<section className="space-y-4">
-								<SectionHeading step="3" title="Sourcing parameters" />
-
-								<div className="grid grid-cols-3 gap-4">
-									<FormField
-										control={form.control}
-										name="numberRequired"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel className={labelClass}>
-													Number required
-												</FormLabel>
-												<FormControl>
-													<Input
-														type="number"
-														min={1}
-														className={fieldClass}
-														{...field}
-														onChange={(e) =>
-															field.onChange(Number(e.target.value))
-														}
-													/>
-												</FormControl>
 												<FormMessage />
 											</FormItem>
 										)}
@@ -807,7 +1198,7 @@ export function RecruitmentFormDialog({
 										render={({ field }) => (
 											<FormItem>
 												<FormLabel className={labelClass}>
-													Recruitment type
+													Recruitment type *
 												</FormLabel>
 												<Select
 													onValueChange={field.onChange}
@@ -833,10 +1224,12 @@ export function RecruitmentFormDialog({
 
 									<FormField
 										control={form.control}
-										name="priority"
+										name="mobilizationPath"
 										render={({ field }) => (
 											<FormItem>
-												<FormLabel className={labelClass}>Priority</FormLabel>
+												<FormLabel className={labelClass}>
+													Mobilization path *
+												</FormLabel>
 												<Select
 													onValueChange={field.onChange}
 													value={field.value}
@@ -847,10 +1240,15 @@ export function RecruitmentFormDialog({
 														</SelectTrigger>
 													</FormControl>
 													<SelectContent>
-														<SelectItem value="Critical">Critical</SelectItem>
-														<SelectItem value="High">High</SelectItem>
-														<SelectItem value="Medium">Medium</SelectItem>
-														<SelectItem value="Low">Low</SelectItem>
+														<SelectItem value="Direct">
+															Direct mobilization
+														</SelectItem>
+														<SelectItem value="Phased">
+															Phased mobilization
+														</SelectItem>
+														<SelectItem value="Standby Pool">
+															Standby pool
+														</SelectItem>
 													</SelectContent>
 												</Select>
 												<FormMessage />
@@ -862,18 +1260,135 @@ export function RecruitmentFormDialog({
 
 							<div className="h-px bg-muted" />
 
-							{/* Section 4 — schedule and ownership */}
+							{/* Section B — manpower requirement details */}
 							<section className="space-y-4">
-								<SectionHeading step="4" title="Schedule and ownership" />
+								<SectionHeading step="B" title="Manpower requirement details" />
 
-								<div className="grid grid-cols-3 gap-4">
+								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 									<FormField
 										control={form.control}
-										name="expectedJoiningDate"
+										name="clientName"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className={labelClass}>
+													Client name *
+												</FormLabel>
+												<Select
+													onValueChange={field.onChange}
+													value={field.value}
+												>
+													<FormControl>
+														<SelectTrigger className={`${fieldClass} w-full`}>
+															<SelectValue placeholder="Select client" />
+														</SelectTrigger>
+													</FormControl>
+													<SelectContent>
+														{clients.map((client) => (
+															<SelectItem key={client} value={client}>
+																{client}
+															</SelectItem>
+														))}
+													</SelectContent>
+												</Select>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="projectSite"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className={labelClass}>
+													Project / site *
+												</FormLabel>
+												<FormControl>
+													<Input
+														placeholder="e.g. PWA DS140-P04"
+														className={fieldClass}
+														{...field}
+													/>
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="contractRefNo"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className={labelClass}>
+													Contract ref. no
+												</FormLabel>
+												<FormControl>
+													<Input
+														placeholder="e.g. QDSBG/PWA/MPC/MTC/2025/0002"
+														className={fieldClass}
+														{...field}
+													/>
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								</div>
+
+								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+									<FormField
+										control={form.control}
+										name="jobCategory"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className={labelClass}>
+													Job category / trade *
+												</FormLabel>
+												<FormControl>
+													<Input
+														placeholder="e.g. Rigger, Helper, Mason"
+														className={fieldClass}
+														{...field}
+													/>
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="quantityRequired"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className={labelClass}>
+													Quantity required *
+												</FormLabel>
+												<FormControl>
+													<Input
+														type="number"
+														min={1}
+														placeholder="No. of workers"
+														className={fieldClass}
+														{...field}
+														onChange={(e) =>
+															field.onChange(Number(e.target.value))
+														}
+													/>
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="requiredStartDate"
 										render={({ field }) => (
 											<FormItem className="flex flex-col">
 												<FormLabel className={labelClass}>
-													Expected joining
+													Required start date *
 												</FormLabel>
 												<Popover>
 													<PopoverTrigger asChild>
@@ -904,17 +1419,23 @@ export function RecruitmentFormDialog({
 											</FormItem>
 										)}
 									/>
+								</div>
 
+								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 									<FormField
 										control={form.control}
-										name="requestedBy"
+										name="ratePerHour"
 										render={({ field }) => (
 											<FormItem>
 												<FormLabel className={labelClass}>
-													Requested by
+													Rate per hour / monthly (QAR)
 												</FormLabel>
 												<FormControl>
-													<Input className={fieldClass} {...field} />
+													<Input
+														placeholder="Billing rate"
+														className={fieldClass}
+														{...field}
+													/>
 												</FormControl>
 												<FormMessage />
 											</FormItem>
@@ -923,10 +1444,12 @@ export function RecruitmentFormDialog({
 
 									<FormField
 										control={form.control}
-										name="status"
+										name="costResponsibility"
 										render={({ field }) => (
 											<FormItem>
-												<FormLabel className={labelClass}>Status</FormLabel>
+												<FormLabel className={labelClass}>
+													Cost responsibility
+												</FormLabel>
 												<Select
 													onValueChange={field.onChange}
 													value={field.value}
@@ -937,16 +1460,47 @@ export function RecruitmentFormDialog({
 														</SelectTrigger>
 													</FormControl>
 													<SelectContent>
-														<SelectItem value="Draft">Draft</SelectItem>
-														<SelectItem value="Pending Approval">
-															Pending approval
+														<SelectItem value="Company Borne">
+															Company borne
 														</SelectItem>
-														<SelectItem value="Approved">Approved</SelectItem>
-														<SelectItem value="Recruitment Started">
-															Recruitment started
+														<SelectItem value="Client Borne">
+															Client borne
 														</SelectItem>
-														<SelectItem value="Closed">Closed</SelectItem>
-														<SelectItem value="Cancelled">Cancelled</SelectItem>
+														<SelectItem value="Shared">Shared</SelectItem>
+													</SelectContent>
+												</Select>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="accommodationArrangement"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className={labelClass}>
+													Accommodation arrangement
+												</FormLabel>
+												<Select
+													onValueChange={field.onChange}
+													value={field.value}
+												>
+													<FormControl>
+														<SelectTrigger className={`${fieldClass} w-full`}>
+															<SelectValue />
+														</SelectTrigger>
+													</FormControl>
+													<SelectContent>
+														<SelectItem value="Company Camp">
+															Company camp
+														</SelectItem>
+														<SelectItem value="Client Provided">
+															Client provided
+														</SelectItem>
+														<SelectItem value="Self Arranged">
+															Self arranged
+														</SelectItem>
 													</SelectContent>
 												</Select>
 												<FormMessage />
@@ -954,14 +1508,247 @@ export function RecruitmentFormDialog({
 										)}
 									/>
 								</div>
+
+								<FormField
+									control={form.control}
+									name="specialRequirements"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel className={labelClass}>
+												Special requirements / notes
+											</FormLabel>
+											<FormControl>
+												<Textarea
+													placeholder="Client-specific requirements, certifications, PPE, etc."
+													className="min-h-24 border-border bg-muted"
+													{...field}
+												/>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+							</section>
+
+							{/* Section C — overseas readiness */}
+							<div className="h-px bg-muted" />
+							<section className="space-y-4">
+								<SectionHeading step="C" title="Overseas readiness" />
+
+								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+									<FormField
+										control={form.control}
+										name="visaQuotaStatus"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className={labelClass}>
+													Visa quota status
+												</FormLabel>
+												<Select
+													onValueChange={field.onChange}
+													value={field.value}
+												>
+													<FormControl>
+														<SelectTrigger className={`${fieldClass} w-full`}>
+															<SelectValue placeholder="Available" />
+														</SelectTrigger>
+													</FormControl>
+													<SelectContent>
+														<SelectItem value="Available">Available</SelectItem>
+														<SelectItem value="Not Available">
+															Not available
+														</SelectItem>
+														<SelectItem value="Pending">Pending</SelectItem>
+													</SelectContent>
+												</Select>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="attestationRequired"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className={labelClass}>
+													Attestation required?
+												</FormLabel>
+												<Select
+													onValueChange={field.onChange}
+													value={field.value}
+												>
+													<FormControl>
+														<SelectTrigger className={`${fieldClass} w-full`}>
+															<SelectValue placeholder="Yes" />
+														</SelectTrigger>
+													</FormControl>
+													<SelectContent>
+														<SelectItem value="Yes">Yes</SelectItem>
+														<SelectItem value="No">No</SelectItem>
+													</SelectContent>
+												</Select>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="sourcingAgency"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className={labelClass}>
+													Sourcing agency
+												</FormLabel>
+												<FormControl>
+													<Input
+														placeholder="Agency name or in-house"
+														className={fieldClass}
+														{...field}
+													/>
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								</div>
+							</section>
+
+							<div className="h-px bg-muted" />
+
+							{/* Section D — approval & authorization */}
+							<section className="space-y-4">
+								<SectionHeading step="D" title="Approval & authorization" />
+
+								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+									<FormField
+										control={form.control}
+										name="raisedBy"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className={labelClass}>Raised by</FormLabel>
+												<FormControl>
+													<Input
+														placeholder="Name / dept (auto-filled)"
+														className={fieldClass}
+														{...field}
+													/>
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="authorizedBy"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel className={labelClass}>
+													Authorized by (operations head) *
+												</FormLabel>
+												<Select
+													onValueChange={field.onChange}
+													value={field.value}
+												>
+													<FormControl>
+														<SelectTrigger className={`${fieldClass} w-full`}>
+															<SelectValue placeholder="Select" />
+														</SelectTrigger>
+													</FormControl>
+													<SelectContent>
+														{authorizers.map((name) => (
+															<SelectItem key={name} value={name}>
+																{name}
+															</SelectItem>
+														))}
+													</SelectContent>
+												</Select>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
+										name="requirementDate"
+										render={({ field }) => (
+											<FormItem className="flex flex-col">
+												<FormLabel className={labelClass}>
+													Requirement date
+												</FormLabel>
+												<Popover>
+													<PopoverTrigger asChild>
+														<FormControl>
+															<Button
+																type="button"
+																variant="outline"
+																className={`justify-start font-normal ${fieldClass}`}
+															>
+																<CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
+																<span className="truncate">
+																	{field.value
+																		? format(field.value, "dd/MM/yyyy")
+																		: "Auto: today's date"}
+																</span>
+															</Button>
+														</FormControl>
+													</PopoverTrigger>
+													<PopoverContent className="w-auto p-0">
+														<Calendar
+															mode="single"
+															selected={field.value}
+															onSelect={field.onChange}
+														/>
+													</PopoverContent>
+												</Popover>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								</div>
+
+								<FormField
+									control={form.control}
+									name="status"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel className={labelClass}>Status</FormLabel>
+											<Select
+												onValueChange={field.onChange}
+												value={field.value}
+											>
+												<FormControl>
+													<SelectTrigger className={`${fieldClass} w-full`}>
+														<SelectValue />
+													</SelectTrigger>
+												</FormControl>
+												<SelectContent >
+													<SelectItem value="Draft">Draft</SelectItem>
+													<SelectItem value="Pending Approval">
+														Pending approval
+													</SelectItem>
+													<SelectItem value="Approved">Approved</SelectItem>
+													<SelectItem value="Recruitment Started">
+														Recruitment started
+													</SelectItem>
+													<SelectItem value="Closed">Closed</SelectItem>
+													<SelectItem value="Cancelled">Cancelled</SelectItem>
+												</SelectContent>
+											</Select>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
 							</section>
 						</div>
 
-						<DialogFooter className="border-t border-border px-6 py-4">
+						<DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:gap-2 sm:justify-end border-t border-border px-4 sm:px-6 py-4">
 							<Button
 								type="button"
 								variant="outline"
-								className="border-border"
+								className="w-full sm:w-auto border-border"
 								onClick={() => {
 									form.reset();
 									onOpenChange(false);
@@ -970,10 +1757,21 @@ export function RecruitmentFormDialog({
 								Cancel
 							</Button>
 
+							{onSaveDraft && (
+								<Button
+									type="button"
+									variant="outline"
+									className="w-full sm:w-auto border-border"
+									onClick={handleSaveDraft}
+								>
+									Save Draft
+								</Button>
+							)}
+
 							<Button
 								type="submit"
 								disabled={form.formState.isSubmitting}
-								className="bg-primary text-primary-foreground hover:bg-primary/90"
+								className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90"
 							>
 								{submitLabel}
 							</Button>
@@ -989,18 +1787,21 @@ export function AddRecruitmentDialog({
 	open,
 	onOpenChange,
 	onSubmit,
+	onSaveDraft,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onSubmit: (data: RecruitmentFormValues) => void;
+	onSaveDraft?: (data: Partial<RecruitmentFormValues>) => void;
 }) {
 	return (
 		<RecruitmentFormDialog
 			open={open}
 			onOpenChange={onOpenChange}
 			onSubmit={onSubmit}
-			title="Add recruitment request"
-			submitLabel="Submit"
+			onSaveDraft={onSaveDraft}
+			title="New manpower requirement — recruitment initiation"
+			submitLabel="Submit requirement"
 		/>
 	);
 }
