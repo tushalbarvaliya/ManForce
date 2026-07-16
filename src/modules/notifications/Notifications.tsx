@@ -144,19 +144,19 @@ function NotificationsPage() {
 	};
 
 	return (
-		<div className="h-screen w-full bg-white text-black dark:bg-black dark:text-white transition-colors duration-200 flex flex-col overflow-hidden">
-			<Card className="flex flex-1 min-h-0 flex-col rounded-none border-0 bg-white shadow-none dark:bg-black">
-				<CardHeader className="shrink-0 border border-black/15 dark:border-white/15 pb-4 px-6 pt-6">
+		<div className="h-screen w-full bg-background text-foreground transition-colors duration-200 flex flex-col overflow-hidden">
+			<Card className="flex flex-1 min-h-0 flex-col rounded-none border-0 bg-card shadow-none">
+				<CardHeader className="shrink-0 border border-border pb-4 px-6 pt-6">
 					<div className="flex items-start justify-between gap-4">
 						<div className="flex items-center gap-3">
-							<div className="flex h-10 w-10 items-center justify-center rounded-full border border-black dark:border-white">
+							<div className="flex h-10 w-10 items-center justify-center rounded-full border border-primary">
 								<Bell className="h-4 w-4" />
 							</div>
 							<div>
 								<CardTitle className="text-xl font-semibold tracking-tight">
 									Notifications
 								</CardTitle>
-								<p className="text-sm text-black/50 dark:text-white/50">
+								<p className="text-sm text-muted-foreground dark:text-muted-foreground">
 									{unreadCount > 0
 										? `${unreadCount} unread`
 										: "You're all caught up"}
@@ -169,7 +169,7 @@ function NotificationsPage() {
 							size="sm"
 							onClick={markAllAsRead}
 							disabled={unreadCount === 0}
-							className="border-black text-black hover:bg-black hover:text-white disabled:opacity-30 dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-black"
+							className="border-border text-foreground hover:bg-primary hover:text-primary-foreground disabled:opacity-30"
 						>
 							<CheckCheck className="mr-2 h-4 w-4" />
 							Mark all read
@@ -179,7 +179,7 @@ function NotificationsPage() {
 
 				<CardContent className="flex-1 min-h-0 space-y-4 overflow-y-auto px-6 pt-6 pb-6">
 						<div className="flex flex-wrap items-center gap-2">
-							<Filter className="h-4 w-4 text-black/40 dark:text-white/40" />
+							<Filter className="h-4 w-4 text-muted-foreground/70 dark:text-muted-foreground" />
 							{(
 								[
 									"all",
@@ -197,8 +197,8 @@ function NotificationsPage() {
 									className={cn(
 										"rounded-full border px-3 py-1 text-xs font-medium tracking-wide transition-colors",
 										filter === option
-											? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black"
-											: "border-black/20 text-black/60 hover:border-black/50 dark:border-white/20 dark:text-white/60 dark:hover:border-white/50",
+											? "border-primary bg-primary text-primary-foreground"
+											: "border-border text-muted-foreground hover:border-foreground/40 dark:border-border dark:text-muted-foreground dark:hover:border-foreground/40",
 									)}
 								>
 									{option === "all"
@@ -210,7 +210,7 @@ function NotificationsPage() {
 							))}
 						</div>
 
-						<div className="divide-y divide-black/10 dark:divide-white/10 border border-black/15 dark:border-white/15 rounded-lg">
+						<div className="divide-y divide-border border border-border rounded-lg">
 							{filtered.length > 0 ? (
 								filtered.map((notification) => {
 									const Icon = categoryIcon[notification.category];
@@ -220,7 +220,7 @@ function NotificationsPage() {
 											className={cn(
 												"group flex items-start gap-3 px-4 py-4 transition-colors",
 												!notification.read
-													? "bg-black/3 dark:bg-white/5"
+													? "bg-muted dark:bg-muted"
 													: "bg-transparent",
 											)}
 										>
@@ -228,8 +228,8 @@ function NotificationsPage() {
 												className={cn(
 													"mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border",
 													!notification.read
-														? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black"
-														: "border-black/20 text-black/50 dark:border-white/20 dark:text-white/50",
+														? "border-primary bg-primary text-primary-foreground"
+														: "border-border text-muted-foreground dark:border-border dark:text-muted-foreground",
 												)}
 											>
 												<Icon className="h-3.5 w-3.5" />
@@ -241,24 +241,24 @@ function NotificationsPage() {
 														className={cn(
 															"text-sm truncate",
 															!notification.read
-																? "font-semibold text-black dark:text-white"
-																: "font-medium text-black/70 dark:text-white/70",
+																? "font-semibold text-foreground"
+																: "font-medium text-foreground/80 dark:text-foreground/80",
 														)}
 													>
 														{notification.title}
 													</p>
 													{!notification.read && (
-														<span className="h-1.5 w-1.5 shrink-0 rounded-full bg-black dark:bg-white" />
+														<span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
 													)}
 												</div>
-												<p className="mt-0.5 text-sm text-black/50 dark:text-white/50">
+												<p className="mt-0.5 text-sm text-muted-foreground dark:text-muted-foreground">
 													{notification.description}
 												</p>
 												<div className="mt-1.5 flex items-center gap-2">
-													<span className="rounded-full border border-black/15 px-2 py-0.5 text-[10px] uppercase tracking-wide text-black/40 dark:border-white/15 dark:text-white/40">
+													<span className="rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
 														{notification.category}
 													</span>
-													<span className="text-xs text-black/40 dark:text-white/40">
+													<span className="text-xs text-muted-foreground/70 dark:text-muted-foreground">
 														{notification.time}
 													</span>
 												</div>
@@ -269,7 +269,7 @@ function NotificationsPage() {
 													<Button
 														variant="ghost"
 														size="icon"
-														className="h-8 w-8 text-black/50 hover:text-black dark:text-white/50 dark:hover:text-white"
+														className="h-8 w-8 text-muted-foreground hover:text-foreground/50 dark:hover:text-foreground"
 														onClick={() => markAsRead(notification.id)}
 														aria-label="Mark as read"
 													>
@@ -279,7 +279,7 @@ function NotificationsPage() {
 												<Button
 													variant="ghost"
 													size="icon"
-													className="h-8 w-8 text-black/50 hover:text-black dark:text-white/50 dark:hover:text-white"
+													className="h-8 w-8 text-muted-foreground hover:text-foreground/50 dark:hover:text-foreground"
 													onClick={() => removeNotification(notification.id)}
 													aria-label="Delete notification"
 												>
@@ -291,8 +291,8 @@ function NotificationsPage() {
 								})
 							) : (
 								<div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
-									<Bell className="h-6 w-6 text-black/20 dark:text-white/20" />
-									<p className="text-sm text-black/40 dark:text-white/40">
+									<Bell className="h-6 w-6 text-muted-foreground/30" />
+									<p className="text-sm text-muted-foreground/70 dark:text-muted-foreground">
 										No notifications here.
 									</p>
 								</div>
