@@ -11,11 +11,11 @@ export function SidebarNavLink({ label, to, icon: Icon, badge }: NavItem) {
 	return (
 		<Link
 			to={to}
-			className="group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+			className="group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-sidebar-foreground/70 transition-all hover:bg-sidebar-accent hover:text-sidebar-foreground"
 			activeOptions={{ exact: false }}
 			activeProps={{
 				className:
-					"!bg-foreground/[0.06] !border-foreground -ml-0.5 pl-[9px] font-medium !text-foreground",
+					"!bg-sidebar-primary !text-sidebar-primary-foreground shadow-md shadow-sidebar-primary/30 font-medium",
 			}}
 		>
 			<Icon className="size-4 shrink-0" strokeWidth={1.75} />
@@ -24,7 +24,7 @@ export function SidebarNavLink({ label, to, icon: Icon, badge }: NavItem) {
 			{typeof badge === "number" && badge > 0 && (
 				<Badge
 					variant="secondary"
-					className="h-5 min-w-5 justify-center rounded-full px-1.5 text-[11px] font-medium tabular-nums"
+					className="h-5 min-w-5 justify-center rounded-full bg-white/20 px-1.5 text-[11px] font-medium tabular-nums text-inherit"
 				>
 					{badge}
 				</Badge>
@@ -35,19 +35,19 @@ export function SidebarNavLink({ label, to, icon: Icon, badge }: NavItem) {
 
 const Sidebar = () => {
 	return (
-		<div className="flex h-screen flex-col py-4">
-			<div className="px-4 mr-2">
+		<div className="flex h-screen flex-col bg-sidebar py-4 text-sidebar-foreground">
+			<div className="px-4 ">
 				<img src="mflogo.png"/>
 			</div>
 
-			<Separator className="my-4" />
+			<Separator className=" bg-sidebar-border my-4" />
 
-			<ScrollArea className="h-[calc(100vh-120px)] px-2.5">
+			<ScrollArea className="h-[calc(100vh-120px)] px-2.5 bg-sidebar ">
 				<nav className="flex flex-col gap-4">
 					{navSections.map((section) => (
 						<div key={section.label ?? "unlabeled"}>
 							{section.label && (
-								<div className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">
+								<div className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-wide text-sidebar-primary/80">
 									{section.label}
 								</div>
 							)}

@@ -38,17 +38,17 @@ export const MobileSidebar = () => {
 	return (
 		<Sheet open={isOpen} onOpenChange={() => onCloseHandler()}>
 			<NavToggleBtn />
-			<SheetContent side="left" className="w-67.5">
+			<SheetContent side="left" className="w-67.5 bg-sidebar">
 				<div className="px-4 mr-6 pt-4">
-				<img src="mflogo.png"/>
-			</div>
+					<img src="mflogo.png" />
+				</div>
 				<Separator className="my-0" />
-				<ScrollArea className="h-[calc(100vh-120px)] px-2.5">
+				<ScrollArea className="h-[calc(100vh-120px)] px-2.5 bg-sidebar ">
 					<nav className="flex flex-col gap-4">
 						{navSections.map((section) => (
 							<div key={section.label ?? "unlabeled"}>
 								{section.label && (
-									<div className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">
+									<div className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-wide text-sidebar-primary/80">
 										{section.label}
 									</div>
 								)}
@@ -61,7 +61,7 @@ export const MobileSidebar = () => {
 							</div>
 						))}
 					</nav>
-				</ScrollArea>
+				</ScrollArea>{" "}
 			</SheetContent>
 		</Sheet>
 	);
