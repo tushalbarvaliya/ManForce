@@ -1,9 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 
-export const Route = createLazyFileRoute("/document-verification/")({
-	component: RouteComponent,
-});
+import DocumentVerification from "@/modules/mobilization/DocumentVerification";
 
-function RouteComponent() {
-	return <div>Hello "/document-verification/"!</div>;
-}
+export const Route = createLazyFileRoute("/document-verification/")({
+	component: DocumentVerification,
+});

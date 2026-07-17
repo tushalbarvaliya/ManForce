@@ -1,6 +1,12 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Download, Plus } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+	Card,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 
 interface DashboardCardTypp {
 	_id: number;
@@ -71,7 +77,7 @@ const WorkerV2 = () => {
 							</CardDescription>
 						</div>
 						<div className="flex flex-wrap gap-2">
-							<Button onClick={()=>null}>
+							<Button onClick={() => null}>
 								<Plus />
 								Add workers
 							</Button>
