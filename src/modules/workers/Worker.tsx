@@ -2724,7 +2724,7 @@ function WorkerListPage({
 						</Select>
 					</div>
 
-					<div className="overflow-x-auto rounded-3xl border border-border bg-background">
+					<div className="overflow-x-auto rounded-xl border border-border bg-background">
 						<Table className="min-w-250">
 							<TableHeader className="bg-muted/60">
 								<TableRow>
