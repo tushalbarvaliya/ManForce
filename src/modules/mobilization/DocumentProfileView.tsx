@@ -1,8 +1,7 @@
+import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, CheckCircle2, CircleAlert, X } from "lucide-react";
-import { useDispatch } from "react-redux";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	Table,
 	TableBody,
@@ -11,14 +10,10 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { useAppSelector } from "@/store/store";
-import { setDocumentViewVisibility } from "./store/mobilization-slice";
-import { useNavigate } from "@tanstack/react-router";
 
 const DialogDocumentDetailView = () => {
-	const open = useAppSelector((state) => state.doc.isVieweOpen);
 	const navigate = useNavigate();
-	const onCloseHandeler = () => navigate({to:".."});
+	const onCloseHandeler = () => navigate({ to: ".." });
 	const documents = [
 		{
 			document: "Passport",
@@ -131,8 +126,12 @@ const DialogDocumentDetailView = () => {
 			{/* page title */}
 			<div className="mx-auto max-w-350 space-y-6 my-2">
 				<div>
-					<p className="text-xs font-medium tracking-widest text-muted-foreground uppercase flex gap-2 cursor-pointer" onClick={()=>onCloseHandeler()}>
-						<ArrowLeft className="h-4 w-4"/>Back
+					<p
+						className="text-xs font-medium tracking-widest text-muted-foreground uppercase flex gap-2 cursor-pointer"
+						onClick={() => onCloseHandeler()}
+					>
+						<ArrowLeft className="h-4 w-4" />
+						Back
 					</p>
 					<h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
 						HR Code: 13008 - MD Shamim
@@ -143,7 +142,7 @@ const DialogDocumentDetailView = () => {
 				{/* Scrollable Body */}
 				<div className="flex-1 overflow-y-auto">
 					<div className="overflow-x-auto rounded-lg border">
-						<Table >
+						<Table>
 							<TableHeader>
 								<TableRow>
 									<TableHead>Document</TableHead>
