@@ -1,14 +1,12 @@
+import { useNavigate } from "@tanstack/react-router";
 import {
 	CheckCircle2,
 	ChevronLeft,
 	ChevronRight,
-	CircleAlert,
 	Eye,
-	X,
-	XCircle,
+	XCircle
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useDispatch } from "react-redux";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -18,12 +16,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -41,8 +33,6 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { useAppDispatch, useAppSelector } from "@/store/store";
-import { setDocumentViewVisibility } from "./store/mobilization-slice";
 
 type DashboardCardTypp = {
 	_id: string;
@@ -139,7 +129,7 @@ const employees: Employee[] = [
 		gatePassExpiry: "—",
 		insurance: true,
 		insuranceSN: "40",
-		tradeCertificate: "✓ TUV.S",
+		tradeCertificate: "TUV.S",
 		medical: true,
 		overall: "FULL",
 		verifiedBy: "HR Officer",
@@ -181,7 +171,7 @@ const employees: Employee[] = [
 		gatePassExpiry: "22-Aug-26",
 		insurance: true,
 		insuranceSN: "1780",
-		tradeCertificate: "✓ NEBOSH",
+		tradeCertificate: "NEBOSH",
 		medical: true,
 		overall: "FULL",
 		verifiedBy: "HR Officer",
@@ -202,7 +192,7 @@ const employees: Employee[] = [
 		gatePassExpiry: "—",
 		insurance: true,
 		insuranceSN: "2210",
-		tradeCertificate: "✓ AWS D1.1",
+		tradeCertificate: "AWS D1.1",
 		medical: true,
 		overall: "PARTIAL",
 		verifiedBy: "Pending",
@@ -265,7 +255,7 @@ const employees: Employee[] = [
 		gatePassExpiry: "—",
 		insurance: true,
 		insuranceSN: "3987",
-		tradeCertificate: "✓ CISRS",
+		tradeCertificate: "CISRS",
 		medical: true,
 		overall: "FULL",
 		verifiedBy: "PRO",
@@ -328,7 +318,7 @@ const employees: Employee[] = [
 		gatePassExpiry: "—",
 		insurance: true,
 		insuranceSN: "4560",
-		tradeCertificate: "✓ TUV.S",
+		tradeCertificate: "TUV.S",
 		medical: false,
 		overall: "PARTIAL",
 		verifiedBy: "Pending",
@@ -370,7 +360,7 @@ const employees: Employee[] = [
 		gatePassExpiry: "16-Nov-26",
 		insurance: true,
 		insuranceSN: "4899",
-		tradeCertificate: "✓ NEBOSH",
+		tradeCertificate: "NEBOSH",
 		medical: true,
 		overall: "FULL",
 		verifiedBy: "HR Officer",
@@ -409,8 +399,8 @@ function StatusIcon({ value }: { value: boolean }) {
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
 
 const DocumentVerification = () => {
-	const dispatch = useAppDispatch();
-	const onViewClick = () => dispatch(setDocumentViewVisibility(true));
+	const navigate = useNavigate();
+	const onViewClick = () => navigate({ to: "/document-verification/123" });
 
 	// --- pagination state ---
 	const [currentPage, setCurrentPage] = useState(1);
@@ -438,7 +428,6 @@ const DocumentVerification = () => {
 
 	return (
 		<main className="space-y-4">
-			<DialogDocumentDetailView />
 			{/* page title */}
 			<div className="mx-auto max-w-350 space-y-6 my-2">
 				<div>
@@ -740,205 +729,5 @@ const DashboardCard = ({ item }: { item: DashboardCardTypp }) => {
 				{item.desc}
 			</p>
 		</div>
-	);
-};
-
-const DialogDocumentDetailView = () => {
-	const open = useAppSelector((state) => state.doc.isVieweOpen);
-	const dispatch = useDispatch();
-	const onCloseHandeler = () => dispatch(setDocumentViewVisibility(false));
-	const documents = [
-		{
-			document: "Passport",
-			reference: "A04958827",
-			issueDate: "—",
-			expiryDate: "01-Oct-2032",
-			issuedBy: "Bangladesh Govt.",
-			days: "2,366",
-			status: "Valid",
-			uploaded: true,
-			verifiedBy: "HR Officer",
-		},
-		{
-			document: "QID / Residency Permit",
-			reference: "29205034008",
-			issueDate: "28-Feb-2024",
-			expiryDate: "28-Feb-2026",
-			issuedBy: "MOI Qatar",
-			days: "19",
-			status: "Expiring",
-			uploaded: true,
-			verifiedBy: "PRO",
-		},
-		{
-			document: "Employee Photo",
-			reference: "—",
-			issueDate: "Jan-2026",
-			expiryDate: "—",
-			issuedBy: "HR",
-			days: "—",
-			status: "Uploaded",
-			uploaded: true,
-			verifiedBy: "HR",
-		},
-		{
-			document: "WCI Insurance",
-			reference: "1/Q/B01/2025/000334",
-			issueDate: "31-Dec-2025",
-			expiryDate: "29-Nov-2026",
-			issuedBy: "Qatar General",
-			days: "294",
-			status: "Active",
-			uploaded: true,
-			verifiedBy: "Admin",
-		},
-		{
-			document: "Gate Pass (MOI)",
-			reference: "RL0000100020002",
-			issueDate: "—",
-			expiryDate: "30-Jun-2026",
-			issuedBy: "MOI",
-			days: "172",
-			status: "Valid",
-			uploaded: true,
-			verifiedBy: "PRO",
-		},
-		{
-			document: "Health Card",
-			reference: "HC00000002",
-			issueDate: "—",
-			expiryDate: "14-Aug-2026",
-			issuedBy: "PHCC",
-			days: "220",
-			status: "Valid",
-			uploaded: true,
-			verifiedBy: "Admin",
-		},
-		{
-			document: "Trade Certificate",
-			reference: "—",
-			issueDate: "—",
-			expiryDate: "—",
-			issuedBy: "—",
-			days: "—",
-			status: "N/A – Helper",
-			uploaded: false,
-			verifiedBy: "—",
-		},
-		{
-			document: "Medical Certificate",
-			reference: "—",
-			issueDate: "—",
-			expiryDate: "—",
-			issuedBy: "—",
-			days: "—",
-			status: "Received",
-			uploaded: true,
-			verifiedBy: "Admin",
-		},
-	];
-
-	const getStatusBadge = (status: string) => {
-		switch (status) {
-			case "Valid":
-			case "Active":
-			case "Uploaded":
-			case "Received":
-				return <CheckCircle2 className="mx-auto h-5 w-5 text-green-600" />;
-
-			case "Expiring":
-				return <CircleAlert className="text-yellow-500 mx-auto h-5 w-5" />;
-
-			default:
-				return <X className="mx-auto h-5 w-5 text-gray-600" />;
-		}
-	};
-
-	return (
-		<Dialog
-  open={open}
-  onOpenChange={(isOpen) => {
-    if (!isOpen) onCloseHandeler();
-  }}
->
-  <DialogContent className="w-[95vw] max-w-[95vw] sm:max-w-4xl xl:max-w-7xl max-h-[90vh] p-0">
-    <DialogHeader className="border-b px-6 py-4">
-      <DialogTitle>
-        Document Detail View — HR Code: 13008 · MD Shamim
-      </DialogTitle>
-    </DialogHeader>
-
-    {/* Scrollable Body */}
-    <div className="flex-1 overflow-y-auto px-6 py-4">
-      <div className="overflow-x-auto rounded-lg border">
-        <Table className="min-w-275">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Document</TableHead>
-              <TableHead>Reference / Number</TableHead>
-              <TableHead>Issue Date</TableHead>
-              <TableHead>Expiry Date</TableHead>
-              <TableHead>Issued By</TableHead>
-              <TableHead className="text-center">
-                Days to Expiry
-              </TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-center">
-                Uploaded
-              </TableHead>
-              <TableHead>Verified By</TableHead>
-            </TableRow>
-          </TableHeader>
-
-          <TableBody>
-            {documents.map((doc) => (
-              <TableRow key={doc.document}>
-                <TableCell className="whitespace-nowrap font-medium">
-                  {doc.document}
-                </TableCell>
-
-                <TableCell>{doc.reference}</TableCell>
-                <TableCell>{doc.issueDate}</TableCell>
-                <TableCell>{doc.expiryDate}</TableCell>
-                <TableCell>{doc.issuedBy}</TableCell>
-
-                <TableCell className="text-center">
-                  {doc.days}
-                </TableCell>
-
-                <TableCell>{getStatusBadge(doc.status)}</TableCell>
-
-                <TableCell className="text-center">
-                  {doc.uploaded ? "✓" : "—"}
-                </TableCell>
-
-                <TableCell>{doc.verifiedBy}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </div>
-
-    {/* Responsive Footer */}
-    <div className="flex flex-col gap-2 border-t p-4 sm:flex-row sm:flex-wrap sm:justify-start">
-      <Button className="w-full sm:w-auto">
-        Mark as Verified
-      </Button>
-
-      <Button variant="secondary" className="w-full sm:w-auto">
-        Upload Document
-      </Button>
-
-      <Button variant="secondary" className="w-full sm:w-auto">
-        Flag for Review
-      </Button>
-
-      <Button variant="secondary" className="w-full sm:w-auto">
-        QID Renewal Alert
-      </Button>
-    </div>
-  </DialogContent>
-</Dialog>
 	);
 };

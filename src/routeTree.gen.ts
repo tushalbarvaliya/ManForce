@@ -13,6 +13,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
+import { Route as DocumentVerificationIdRouteImport } from './routes/document-verification/$id'
 
 const WorkersIndexLazyRouteImport = createFileRoute('/workers/')()
 const SignupIndexLazyRouteImport = createFileRoute('/signup/')()
@@ -152,9 +153,15 @@ const PostsPostIdLazyRoute = PostsPostIdLazyRouteImport.update({
   path: '/posts/$postId',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/posts/$postId.lazy').then((d) => d.Route))
+const DocumentVerificationIdRoute = DocumentVerificationIdRouteImport.update({
+  id: '/document-verification/$id',
+  path: '/document-verification/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/document-verification/$id': typeof DocumentVerificationIdRoute
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
@@ -176,6 +183,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/document-verification/$id': typeof DocumentVerificationIdRoute
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login': typeof LoginIndexRoute
   '/about': typeof AboutIndexLazyRoute
@@ -198,6 +206,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/document-verification/$id': typeof DocumentVerificationIdRoute
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
@@ -221,6 +230,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/document-verification/$id'
     | '/posts/$postId'
     | '/login/'
     | '/about/'
@@ -242,6 +252,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/document-verification/$id'
     | '/posts/$postId'
     | '/login'
     | '/about'
@@ -263,6 +274,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/document-verification/$id'
     | '/posts/$postId'
     | '/login/'
     | '/about/'
@@ -285,6 +297,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DocumentVerificationIdRoute: typeof DocumentVerificationIdRoute
   PostsPostIdLazyRoute: typeof PostsPostIdLazyRoute
   LoginIndexRoute: typeof LoginIndexRoute
   AboutIndexLazyRoute: typeof AboutIndexLazyRoute
@@ -440,11 +453,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PostsPostIdLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/document-verification/$id': {
+      id: '/document-verification/$id'
+      path: '/document-verification/$id'
+      fullPath: '/document-verification/$id'
+      preLoaderRoute: typeof DocumentVerificationIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DocumentVerificationIdRoute: DocumentVerificationIdRoute,
   PostsPostIdLazyRoute: PostsPostIdLazyRoute,
   LoginIndexRoute: LoginIndexRoute,
   AboutIndexLazyRoute: AboutIndexLazyRoute,
