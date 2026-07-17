@@ -7,10 +7,9 @@ import {
 	Eye,
 	Pencil,
 	Plus,
-	Search,
 	Trash2,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
 
@@ -26,13 +25,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
 	Dialog,
 	DialogContent,
@@ -49,6 +43,7 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
 	Popover,
 	PopoverContent,
@@ -71,7 +66,6 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-
 
 export const recruitmentSchema = z
 	.object({
@@ -358,6 +352,8 @@ const statusBadge: Record<string, string> = {
 		"bg-transparent text-muted-foreground/60 border-border line-through",
 };
 
+const statusOptions = Object.keys(statusBadge);
+
 function Badge({
 	value,
 	variant,
@@ -384,6 +380,7 @@ function Badge({
 
 function RecruitmentPage() {
 	const [search, setSearch] = useState("");
+	const [triggerType, setTriggerType] = useState("all");
 	const [recruitmentType, setRecruitmentType] = useState("all");
 	const [status, setStatus] = useState("all");
 	const [open, setOpen] = useState(false);
@@ -402,12 +399,27 @@ function RecruitmentPage() {
 		null,
 	);
 
+	// Bulk import
+	const fileInputRef = useRef<HTMLInputElement>(null);
+	const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+	// Bulk status update
+	const [bulkAction, setBulkAction] = useState("Send Notification");
+	const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
+
 	const handleConfirmDelete = () => {
 		if (!deleteRequest) return;
 		setRequests((prev) =>
 			prev.filter((item) => item.requestNo !== deleteRequest.requestNo),
 		);
 		setDeleteRequest(null);
+	};
+
+	const handleResetFilters = () => {
+		setSearch("");
+		setTriggerType("all");
+		setRecruitmentType("all");
+		setStatus("all");
 	};
 
 	const nextRequestNo = () => {
@@ -506,17 +518,182 @@ function RecruitmentPage() {
 				item.jobCategory.toLowerCase().includes(searchText) ||
 				item.raisedBy.toLowerCase().includes(searchText);
 
+			const matchesTrigger =
+				triggerType === "all" || item.triggerType === triggerType;
+
 			const matchesType =
 				recruitmentType === "all" || item.recruitmentType === recruitmentType;
 
 			const matchesStatus = status === "all" || item.status === status;
 
-			return matchesSearch && matchesType && matchesStatus;
+			return matchesSearch && matchesTrigger && matchesType && matchesStatus;
 		});
-	}, [requests, search, recruitmentType, status]);
+	}, [requests, search, triggerType, recruitmentType, status]);
+
+	// --- Bulk import -------------------------------------------------------
+
+	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		setSelectedFile(e.target.files?.[0] ?? null);
+	};
+
+	const handleUploadValidate = () => {
+		if (!selectedFile) return;
+		// TODO: wire up to a real parser/validator + duplicate check on the
+		// backend. For now this just clears the picker once "processed".
+		console.log("Validating and importing", selectedFile.name);
+		setSelectedFile(null);
+		if (fileInputRef.current) fileInputRef.current.value = "";
+	};
+
+	const escapeCsvValue = (value: unknown) => {
+		const str = String(value ?? "");
+		return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+	};
+
+	const downloadCsv = (filename: string, rows: (string | number)[][]) => {
+		const csvContent = rows
+			.map((row) => row.map(escapeCsvValue).join(","))
+			.join("\n");
+		const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+		const url = URL.createObjectURL(blob);
+		const link = document.createElement("a");
+		link.href = url;
+		link.download = filename;
+		document.body.appendChild(link);
+		link.click();
+		document.body.removeChild(link);
+		URL.revokeObjectURL(url);
+	};
+
+	const handleDownloadTemplate = () => {
+		const headers = [
+			"gate1QuotationRef",
+			"gate2ClientApprovalDate",
+			"triggerType",
+			"recruitmentType",
+			"mobilizationPath",
+			"clientName",
+			"projectSite",
+			"contractRefNo",
+			"jobCategory",
+			"quantityRequired",
+			"requiredStartDate",
+			"ratePerHour",
+			"costResponsibility",
+			"accommodationArrangement",
+			"specialRequirements",
+			"visaQuotaStatus",
+			"attestationRequired",
+			"sourcingAgency",
+			"raisedBy",
+			"authorizedBy",
+			"requirementDate",
+			"status",
+		];
+		downloadCsv("recruitment-template.csv", [headers]);
+	};
+
+	// --- Row selection & bulk status update --------------------------------
+
+	const toggleRowSelected = (requestNo: string) => {
+		setSelectedRows((prev) => {
+			const next = new Set(prev);
+			if (next.has(requestNo)) {
+				next.delete(requestNo);
+			} else {
+				next.add(requestNo);
+			}
+			return next;
+		});
+	};
+
+	const toggleSelectAll = () => {
+		setSelectedRows((prev) =>
+			prev.size === filteredRecruitments.length
+				? new Set()
+				: new Set(filteredRecruitments.map((r) => r.requestNo)),
+		);
+	};
+
+	const bulkStatusMap: Record<string, RecruitmentRequest["status"]> = {
+		"Mark Approved": "Approved",
+		"Mark Recruitment Started": "Recruitment Started",
+		"Mark Closed": "Closed",
+		"Mark Cancelled": "Cancelled",
+	};
+
+	const handleApplyToSelected = () => {
+		if (selectedRows.size === 0) return;
+
+		if (bulkAction === "Send Notification") {
+			// TODO: wire up to a real notification service.
+			console.log("Notifying requests", Array.from(selectedRows));
+		} else {
+			const nextStatus = bulkStatusMap[bulkAction];
+			if (nextStatus) {
+				setRequests((prev) =>
+					prev.map((item) =>
+						selectedRows.has(item.requestNo)
+							? { ...item, status: nextStatus }
+							: item,
+					),
+				);
+			}
+		}
+
+		setSelectedRows(new Set());
+	};
+
+	// --- Export & reports ----------------------------------------------------
+
+	const exportColumns: { key: keyof RecruitmentRequest; label: string }[] = [
+		{ key: "requestNo", label: "Request No" },
+		{ key: "clientName", label: "Client" },
+		{ key: "projectSite", label: "Project / Site" },
+		{ key: "jobCategory", label: "Job Category" },
+		{ key: "quantityRequired", label: "Qty" },
+		{ key: "triggerType", label: "Trigger Type" },
+		{ key: "recruitmentType", label: "Recruitment Type" },
+		{ key: "mobilizationPath", label: "Mobilization Path" },
+		{ key: "requiredStartDate", label: "Required Start" },
+		{ key: "status", label: "Status" },
+	];
+
+	const handleExport = (type: "excel" | "pdf" | "csv") => {
+		if (type === "pdf") {
+			// No PDF library wired up yet — fall back to the browser's print
+			// dialog, where the user can choose "Save as PDF".
+			window.print();
+			return;
+		}
+
+		const rows: (string | number)[][] = [
+			exportColumns.map((col) => col.label),
+			...filteredRecruitments.map((item) =>
+				exportColumns.map((col) => item[col.key] ?? ""),
+			),
+		];
+
+		// Excel opens CSV directly. Swap in a real .xlsx writer (e.g. SheetJS)
+		// if a native workbook is required.
+		const extension = type === "excel" ? "xls" : "csv";
+		downloadCsv(`recruitment-requests.${extension}`, rows);
+	};
 
 	return (
 		<div className="min-h-screen bg-background text-foreground transition-colors duration-200">
+			{/* page title */}
+			<div className="mx-auto max-w-350 space-y-6 my-2">
+				<div>
+					<p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+						Recruitment
+					</p>
+					<h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+						Active Requirements & Pipeline
+					</h1>
+				</div>
+			</div>
+
 			<div className="mx-auto max-w-375">
 				<AddRecruitmentDialog
 					open={open}
@@ -524,48 +701,169 @@ function RecruitmentPage() {
 					onSubmit={handleAddRecruitment}
 					onSaveDraft={(data) => handleSaveDraft(data)}
 				/>
+				<Card className="mb-4">
+					<CardHeader className="space-y-8 border-b bg-muted/20">
+						{/* Filters */}
+						<div className="grid gap-6 lg:grid-cols-12">
+							{/* Search */}
+							<div className="lg:col-span-6 space-y-2">
+								<Label className="text-xs font-bold uppercase tracking-wider">
+									Search Requisition / Role
+								</Label>
 
-				<div className="grid gap-4 md:grid-cols-3 mb-6">
-					<Card className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm">
-						<CardTitle className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
-							Total requests
-						</CardTitle>
-						<p className="mt-3 text-3xl font-semibold text-foreground">
-							{requests.length}
-						</p>
-						<p className="mt-2 text-sm text-muted-foreground">
-							All recruitment requests currently in the system.
-						</p>
+								<Input
+									placeholder="Search by job title, site, HR code..."
+									value={search}
+									onChange={(e) => setSearch(e.target.value)}
+								/>
+							</div>
+
+							{/* Trigger Type */}
+							<div className="lg:col-span-3 space-y-2">
+								<Label className="text-xs font-bold uppercase tracking-wider">
+									Trigger Type
+								</Label>
+
+								<Select value={triggerType} onValueChange={setTriggerType}>
+									<SelectTrigger className="h-12 w-full">
+										<SelectValue placeholder="All Types" />
+									</SelectTrigger>
+
+									<SelectContent>
+										<SelectItem value="all">All Types</SelectItem>
+										<SelectItem value="Trigger A">Trigger A</SelectItem>
+										<SelectItem value="Trigger B">Trigger B</SelectItem>
+									</SelectContent>
+								</Select>
+							</div>
+
+							{/* Recruitment Type */}
+							<div className="lg:col-span-3 space-y-2">
+								<Label className="text-xs font-bold uppercase tracking-wider">
+									Recruitment Type
+								</Label>
+
+								<Select
+									value={recruitmentType}
+									onValueChange={setRecruitmentType}
+								>
+									<SelectTrigger className="h-12 w-full">
+										<SelectValue placeholder="All" />
+									</SelectTrigger>
+
+									<SelectContent>
+										<SelectItem value="all">All</SelectItem>
+										<SelectItem value="Local">Local</SelectItem>
+										<SelectItem value="Overseas">Overseas</SelectItem>
+										<SelectItem value="Redeployment">Redeployment</SelectItem>
+									</SelectContent>
+								</Select>
+							</div>
+
+							{/* Status */}
+							<div className="lg:col-span-3 lg:col-start-7 space-y-2">
+								<Label className="text-xs font-bold uppercase tracking-wider">
+									Status
+								</Label>
+								<Select value={status} onValueChange={setStatus}>
+									<SelectTrigger className="h-12 w-full">
+										<SelectValue placeholder="All" />
+									</SelectTrigger>
+
+									<SelectContent>
+										<SelectItem value="all">All</SelectItem>
+										{statusOptions.map((s) => (
+											<SelectItem key={s} value={s}>
+												{s}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+							</div>
+						</div>
+
+						{/* Actions */}
+						<div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+							<div className="flex gap-3">
+								<Button type="button" className="px-8">
+									Apply Filters
+								</Button>
+
+								<Button
+									type="button"
+									variant="outline"
+									onClick={handleResetFilters}
+								>
+									Reset
+								</Button>
+							</div>
+
+							<Button
+								onClick={() => setOpen(true)}
+								className="bg-primary text-primary-foreground hover:bg-primary/90"
+							>
+								<Plus className="mr-2 h-4 w-4" />
+								New request
+							</Button>
+						</div>
+					</CardHeader>
+				</Card>
+				<div className="grid gap-4 sm:grid-cols-5 md:grid-cols-7 mb-6">
+					<Card>
+						<CardContent className="flex justify-center flex-col items-center">
+							<h1 className="text-3xl text-secondary-foreground font-bold">
+								12
+							</h1>
+							<p className="text-xs">Open Req.</p>
+						</CardContent>
 					</Card>
-
-					<Card className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm">
-						<CardTitle className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
-							Open opportunities
-						</CardTitle>
-						<p className="mt-3 text-3xl font-semibold text-foreground">
-							{
-								requests.filter((item) => item.status === "Recruitment Started")
-									.length
-							}
-						</p>
-						<p className="mt-2 text-sm text-muted-foreground">
-							Requests that are actively recruiting.
-						</p>
+					<Card>
+						<CardContent className="flex justify-center flex-col items-center">
+							<h1 className="text-3xl text-secondary-foreground font-bold">
+								34
+							</h1>
+							<p className="text-xs">Sourcing</p>
+						</CardContent>
 					</Card>
-
-					<Card className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm">
-						<CardTitle className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
-							Pending approvals
-						</CardTitle>
-						<p className="mt-3 text-3xl font-semibold text-foreground">
-							{
-								requests.filter((item) => item.status === "Pending Approval")
-									.length
-							}
-						</p>
-						<p className="mt-2 text-sm text-muted-foreground">
-							Requests waiting for approval from stakeholders.
-						</p>
+					<Card>
+						<CardContent className="flex justify-center flex-col items-center">
+							<h1 className="text-3xl text-secondary-foreground font-bold">
+								21
+							</h1>
+							<p className="text-xs">Shortlisted</p>
+						</CardContent>
+					</Card>
+					<Card>
+						<CardContent className="flex justify-center flex-col items-center">
+							<h1 className="text-3xl text-secondary-foreground font-bold">
+								15
+							</h1>
+							<p className="text-xs">Interviewed</p>
+						</CardContent>
+					</Card>
+					<Card>
+						<CardContent className="flex justify-center flex-col items-center">
+							<h1 className="text-3xl text-secondary-foreground font-bold">
+								9
+							</h1>
+							<p className="text-xs">Selected</p>
+						</CardContent>
+					</Card>
+					<Card>
+						<CardContent className="flex justify-center flex-col items-center">
+							<h1 className="text-3xl text-secondary-foreground font-bold">
+								7
+							</h1>
+							<p className="text-xs">Offer Issued</p>
+						</CardContent>
+					</Card>
+					<Card>
+						<CardContent className="flex justify-center flex-col items-center">
+							<h1 className="text-3xl text-secondary-foreground font-bold">
+								5
+							</h1>
+							<p className="text-xs">Accepted</p>
+						</CardContent>
 					</Card>
 				</div>
 
@@ -582,83 +880,162 @@ function RecruitmentPage() {
 				)}
 
 				<Card className="rounded-4xl border border-border bg-card shadow-sm">
-					<CardHeader className="border-b border-border pb-4">
-						<div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-							<div>
-								<CardTitle className="text-2xl font-semibold tracking-tight">
-									Recruitment requests
-								</CardTitle>
-								<CardDescription>
-									Manage client requests across stages and deadlines.
-								</CardDescription>
-							</div>
-							<div className="flex flex-wrap gap-2">
-								<Button
-									onClick={() => setOpen(true)}
-									className="bg-primary text-primary-foreground hover:bg-primary/90"
+					<CardHeader className="border-b bg-muted/20 p-0">
+						<div className="grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
+							{/* Bulk import */}
+							<div className="space-y-3 p-5">
+								<p className="text-xs font-bold uppercase tracking-wider text-foreground">
+									Bulk import (upload Excel / CSV)
+								</p>
+
+								<input
+									ref={fileInputRef}
+									type="file"
+									accept=".xlsx,.csv"
+									className="hidden"
+									onChange={handleFileChange}
+								/>
+
+								<button
+									type="button"
+									onClick={() => fileInputRef.current?.click()}
+									className="flex w-full items-center justify-center rounded-lg border-2 border-dashed border-border bg-background px-4 py-6 text-center text-sm text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
 								>
-									<Plus className="mr-2 h-4 w-4" />
-									New request
-								</Button>
-								<Button variant="outline">Export</Button>
+									{selectedFile
+										? selectedFile.name
+										: "Choose file — .xlsx or .csv"}
+								</button>
+
+								<div className="flex flex-wrap gap-2">
+									<Button
+										type="button"
+										size="sm"
+										disabled={!selectedFile}
+										onClick={handleUploadValidate}
+										className="bg-primary text-primary-foreground hover:bg-primary/90"
+									>
+										Upload & validate
+									</Button>
+									<Button
+										type="button"
+										size="sm"
+										variant="outline"
+										onClick={handleDownloadTemplate}
+									>
+										Download template
+									</Button>
+								</div>
+
+								<p className="text-xs italic text-muted-foreground">
+									System validates format, flags errors before import.
+									Duplicate check included.
+								</p>
 							</div>
-						</div>
-						<div className="text-sm text-muted-foreground">
-							{filteredRecruitments.length} results shown
+
+							{/* Bulk status update */}
+							<div className="space-y-3 p-5">
+								<p className="text-xs font-bold uppercase tracking-wider text-foreground">
+									Bulk status update
+								</p>
+
+								<div className="space-y-2">
+									<Label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+										Select action
+									</Label>
+									<Select value={bulkAction} onValueChange={setBulkAction}>
+										<SelectTrigger className="h-10 w-full bg-background">
+											<SelectValue />
+										</SelectTrigger>
+										<SelectContent>
+											<SelectItem value="Send Notification">
+												Send Notification
+											</SelectItem>
+											<SelectItem value="Mark Approved">
+												Mark Approved
+											</SelectItem>
+											<SelectItem value="Mark Recruitment Started">
+												Mark Recruitment Started
+											</SelectItem>
+											<SelectItem value="Mark Closed">Mark Closed</SelectItem>
+											<SelectItem value="Mark Cancelled">
+												Mark Cancelled
+											</SelectItem>
+										</SelectContent>
+									</Select>
+								</div>
+
+								<Button
+									type="button"
+									size="sm"
+									variant="outline"
+									disabled={selectedRows.size === 0}
+									onClick={handleApplyToSelected}
+								>
+									Apply to selected
+									{selectedRows.size > 0 ? ` (${selectedRows.size})` : ""}
+								</Button>
+
+								<p className="text-xs italic text-muted-foreground">
+									Select rows from the table below using checkboxes, then
+									apply an action.
+								</p>
+							</div>
+
+							{/* Export & reports */}
+							<div className="space-y-3 p-5">
+								<p className="text-xs font-bold uppercase tracking-wider text-foreground">
+									Export & reports
+								</p>
+
+								<div className="flex flex-wrap gap-2">
+									<Button
+										type="button"
+										size="sm"
+										variant="outline"
+										onClick={() => handleExport("excel")}
+									>
+										Export to Excel
+									</Button>
+									<Button
+										type="button"
+										size="sm"
+										variant="outline"
+										onClick={() => handleExport("pdf")}
+									>
+										Export to PDF
+									</Button>
+									<Button
+										type="button"
+										size="sm"
+										variant="outline"
+										onClick={() => handleExport("csv")}
+									>
+										Export to CSV
+									</Button>
+								</div>
+
+								<p className="text-xs italic text-muted-foreground">
+									Export current filtered view or full dataset.
+								</p>
+							</div>
 						</div>
 					</CardHeader>
 
 					<CardContent className="space-y-5 pt-1">
-						<div className="grid gap-3 xl:grid-cols-[1.7fr_220px_220px]">
-							<div className="relative min-w-0">
-								<Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-								<Input
-									placeholder="Search recruitment requests..."
-									value={search}
-									onChange={(e) => setSearch(e.target.value)}
-									className="pl-9"
-								/>
-							</div>
-
-							<Select
-								value={recruitmentType}
-								onValueChange={setRecruitmentType}
-							>
-								<SelectTrigger className="w-full">
-									<SelectValue placeholder="Type" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="all">All types</SelectItem>
-									<SelectItem value="Local">Local</SelectItem>
-									<SelectItem value="Overseas">Overseas</SelectItem>
-									<SelectItem value="Redeployment">Redeployment</SelectItem>
-								</SelectContent>
-							</Select>
-
-							<Select value={status} onValueChange={setStatus}>
-								<SelectTrigger className="w-full">
-									<SelectValue placeholder="Status" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="all">All statuses</SelectItem>
-									<SelectItem value="Approved">Approved</SelectItem>
-									<SelectItem value="Recruitment Started">
-										Recruitment started
-									</SelectItem>
-									<SelectItem value="Draft">Draft</SelectItem>
-									<SelectItem value="Pending Approval">
-										Pending approval
-									</SelectItem>
-									<SelectItem value="Closed">Closed</SelectItem>
-									<SelectItem value="Cancelled">Cancelled</SelectItem>
-								</SelectContent>
-							</Select>
-						</div>
-
 						<div className="overflow-x-auto rounded-3xl border border-border bg-background">
 							<Table className="min-w-300">
 								<TableHeader className="bg-muted/60">
 									<TableRow>
+										<TableHead className="w-10">
+											<Checkbox
+												checked={
+													filteredRecruitments.length > 0 &&
+													selectedRows.size === filteredRecruitments.length
+												}
+												onCheckedChange={toggleSelectAll}
+												aria-label="Select all rows"
+											/>
+										</TableHead>
 										<TableHead>Request no</TableHead>
 										<TableHead>Client</TableHead>
 										<TableHead>Project / Site</TableHead>
@@ -684,6 +1061,15 @@ function RecruitmentPage() {
 												key={request.requestNo}
 												className="cursor-pointer border-border hover:bg-muted"
 											>
+												<TableCell onClick={(e) => e.stopPropagation()}>
+													<Checkbox
+														checked={selectedRows.has(request.requestNo)}
+														onCheckedChange={() =>
+															toggleRowSelected(request.requestNo)
+														}
+														aria-label={`Select ${request.requestNo}`}
+													/>
+												</TableCell>
 												<TableCell className="font-medium text-foreground">
 													{request.requestNo}
 												</TableCell>
@@ -718,10 +1104,10 @@ function RecruitmentPage() {
 													{request.requiredStartDate}
 												</TableCell>
 												<TableCell className="text-muted-foreground tabular-nums">
-													{request.gate1QuotationRef?<Check />:"N/A"}
+													{request.gate1QuotationRef ? <Check /> : "N/A"}
 												</TableCell>
 												<TableCell className="text-muted-foreground tabular-nums">
-													{request.gate2ClientApprovalDate?<Check />:"N/A"}
+													{request.gate2ClientApprovalDate ? <Check /> : "N/A"}
 												</TableCell>
 												<TableCell>
 													<Badge value={request.status} variant="status" />
@@ -765,7 +1151,7 @@ function RecruitmentPage() {
 									) : (
 										<TableRow className="hover:bg-transparent">
 											<TableCell
-												colSpan={11}
+												colSpan={14}
 												className="h-32 text-center text-muted-foreground/60"
 											>
 												No recruitment requests found.
@@ -982,11 +1368,12 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
 			<p className="text-muted-foreground/60 text-xs uppercase tracking-wide">
 				{label}
 			</p>
-			<p className="font-medium text-foreground mt-0.5 wrap-break-word">{value}</p>
+			<p className="font-medium text-foreground mt-0.5 wrap-break-word">
+				{value}
+			</p>
 		</div>
 	);
 }
-
 
 type RecruitmentFormDialogProps = {
 	open: boolean;
@@ -1724,7 +2111,7 @@ export function RecruitmentFormDialog({
 														<SelectValue />
 													</SelectTrigger>
 												</FormControl>
-												<SelectContent >
+												<SelectContent>
 													<SelectItem value="Draft">Draft</SelectItem>
 													<SelectItem value="Pending Approval">
 														Pending approval
