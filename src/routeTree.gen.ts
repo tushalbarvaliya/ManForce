@@ -29,6 +29,9 @@ const InternationalizationIndexLazyRouteImport = createFileRoute(
 const FormIndexLazyRouteImport = createFileRoute('/form/')()
 const ForgotPasswordIndexLazyRouteImport =
   createFileRoute('/forgot-password/')()
+const DocumentVerificationIndexLazyRouteImport = createFileRoute(
+  '/document-verification/',
+)()
 const AuditTrailIndexLazyRouteImport = createFileRoute('/audit-trail/')()
 const AttendanceIndexLazyRouteImport = createFileRoute('/attendance/')()
 const AboutIndexLazyRouteImport = createFileRoute('/about/')()
@@ -112,6 +115,14 @@ const ForgotPasswordIndexLazyRoute = ForgotPasswordIndexLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/forgot-password/index.lazy').then((d) => d.Route),
 )
+const DocumentVerificationIndexLazyRoute =
+  DocumentVerificationIndexLazyRouteImport.update({
+    id: '/document-verification/',
+    path: '/document-verification/',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./routes/document-verification/index.lazy').then((d) => d.Route),
+  )
 const AuditTrailIndexLazyRoute = AuditTrailIndexLazyRouteImport.update({
   id: '/audit-trail/',
   path: '/audit-trail/',
@@ -149,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/about/': typeof AboutIndexLazyRoute
   '/attendance/': typeof AttendanceIndexLazyRoute
   '/audit-trail/': typeof AuditTrailIndexLazyRoute
+  '/document-verification/': typeof DocumentVerificationIndexLazyRoute
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
@@ -169,6 +181,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutIndexLazyRoute
   '/attendance': typeof AttendanceIndexLazyRoute
   '/audit-trail': typeof AuditTrailIndexLazyRoute
+  '/document-verification': typeof DocumentVerificationIndexLazyRoute
   '/forgot-password': typeof ForgotPasswordIndexLazyRoute
   '/form': typeof FormIndexLazyRoute
   '/internationalization': typeof InternationalizationIndexLazyRoute
@@ -190,6 +203,7 @@ export interface FileRoutesById {
   '/about/': typeof AboutIndexLazyRoute
   '/attendance/': typeof AttendanceIndexLazyRoute
   '/audit-trail/': typeof AuditTrailIndexLazyRoute
+  '/document-verification/': typeof DocumentVerificationIndexLazyRoute
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
@@ -212,6 +226,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/attendance/'
     | '/audit-trail/'
+    | '/document-verification/'
     | '/forgot-password/'
     | '/form/'
     | '/internationalization/'
@@ -232,6 +247,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/attendance'
     | '/audit-trail'
+    | '/document-verification'
     | '/forgot-password'
     | '/form'
     | '/internationalization'
@@ -252,6 +268,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/attendance/'
     | '/audit-trail/'
+    | '/document-verification/'
     | '/forgot-password/'
     | '/form/'
     | '/internationalization/'
@@ -273,6 +290,7 @@ export interface RootRouteChildren {
   AboutIndexLazyRoute: typeof AboutIndexLazyRoute
   AttendanceIndexLazyRoute: typeof AttendanceIndexLazyRoute
   AuditTrailIndexLazyRoute: typeof AuditTrailIndexLazyRoute
+  DocumentVerificationIndexLazyRoute: typeof DocumentVerificationIndexLazyRoute
   ForgotPasswordIndexLazyRoute: typeof ForgotPasswordIndexLazyRoute
   FormIndexLazyRoute: typeof FormIndexLazyRoute
   InternationalizationIndexLazyRoute: typeof InternationalizationIndexLazyRoute
@@ -380,6 +398,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForgotPasswordIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/document-verification/': {
+      id: '/document-verification/'
+      path: '/document-verification'
+      fullPath: '/document-verification/'
+      preLoaderRoute: typeof DocumentVerificationIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/audit-trail/': {
       id: '/audit-trail/'
       path: '/audit-trail'
@@ -425,6 +450,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutIndexLazyRoute: AboutIndexLazyRoute,
   AttendanceIndexLazyRoute: AttendanceIndexLazyRoute,
   AuditTrailIndexLazyRoute: AuditTrailIndexLazyRoute,
+  DocumentVerificationIndexLazyRoute: DocumentVerificationIndexLazyRoute,
   ForgotPasswordIndexLazyRoute: ForgotPasswordIndexLazyRoute,
   FormIndexLazyRoute: FormIndexLazyRoute,
   InternationalizationIndexLazyRoute: InternationalizationIndexLazyRoute,

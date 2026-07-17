@@ -7,6 +7,7 @@ import {
 	ClipboardCheck,
 	Clock,
 	CreditCard,
+	FileText,
 	Folder,
 	LayoutDashboard,
 	MessageSquareWarning,
@@ -17,7 +18,7 @@ import {
 	Truck,
 	UserPlus,
 	UserSearch,
-	Users
+	Users,
 } from "lucide-react";
 
 import type { NavSection, SidebarUser } from "@/types/navbar.types";
@@ -40,6 +41,16 @@ export const navSections: NavSection[] = [
 			{ label: "Workers", to: "/workers", icon: UserSearch },
 			{ label: "Mobilization", to: "/mobilization", icon: Truck },
 			{ label: "Onboarding", to: "/onboarding", icon: ClipboardCheck },
+		],
+	},
+	{
+		label: "Mobilization",
+		items: [
+			{
+				label: "Document Verification",
+				to: "/document-verification",
+				icon: FileText,
+			},
 		],
 	},
 	{
