@@ -1,37 +1,46 @@
 import { SectionTitle } from "@/components/system/SectionTitle";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Card } from "@/components/ui/card";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@/components/ui/table";
 
 const ServiceStatusLive = () => {
 	return (
 		<div>
 			<SectionTitle>Service Status — Live</SectionTitle>
-			<Table>
-                <TableHeader className="bg-muted/60">
-                    <TableRow>
-                        <TableHead>Service / Component</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Response Time</TableHead>
-                        <TableHead>CPU %</TableHead>
-                        <TableHead>Memory %</TableHead>
-                        <TableHead>Last Checked</TableHead>
-                        <TableHead>Notes</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {serviceStatusData.map((item)=>(
-                        <TableRow key={item.service}>
-                            <TableCell>{item.service}</TableCell>
-                            <TableCell>{item.status}</TableCell>
-                            <TableCell>{item.responseTime}</TableCell>
-                            <TableCell>{item.cpu}</TableCell>
-                            <TableCell>{item.memory}</TableCell>
-                            <TableCell>{item.lastChecked}</TableCell>
-                            <TableCell>{item.notes}</TableCell>
-
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+			<Card className="py-0">
+				<Table>
+					<TableHeader className="bg-muted/60">
+						<TableRow>
+							<TableHead>Service / Component</TableHead>
+							<TableHead>Status</TableHead>
+							<TableHead>Response Time</TableHead>
+							<TableHead>CPU %</TableHead>
+							<TableHead>Memory %</TableHead>
+							<TableHead>Last Checked</TableHead>
+							<TableHead>Notes</TableHead>
+						</TableRow>
+					</TableHeader>
+					<TableBody>
+						{serviceStatusData.map((item) => (
+							<TableRow key={item.service}>
+								<TableCell>{item.service}</TableCell>
+								<TableCell>{item.status}</TableCell>
+								<TableCell>{item.responseTime}</TableCell>
+								<TableCell>{item.cpu}</TableCell>
+								<TableCell>{item.memory}</TableCell>
+								<TableCell>{item.lastChecked}</TableCell>
+								<TableCell>{item.notes}</TableCell>
+							</TableRow>
+						))}
+					</TableBody>
+				</Table>
+			</Card>
 		</div>
 	);
 };

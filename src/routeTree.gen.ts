@@ -37,6 +37,9 @@ const DashboardIndexLazyRouteImport = createFileRoute('/dashboard/')()
 const CampDashboardIndexLazyRouteImport = createFileRoute('/camp-dashboard/')()
 const AuditTrailIndexLazyRouteImport = createFileRoute('/audit-trail/')()
 const AttendanceIndexLazyRouteImport = createFileRoute('/attendance/')()
+const AnalyticsDashboardIndexLazyRouteImport = createFileRoute(
+  '/analytics-dashboard/',
+)()
 const AdminDashboardIndexLazyRouteImport =
   createFileRoute('/admin-dashboard/')()
 const AboutIndexLazyRouteImport = createFileRoute('/about/')()
@@ -156,6 +159,14 @@ const AttendanceIndexLazyRoute = AttendanceIndexLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/attendance/index.lazy').then((d) => d.Route),
 )
+const AnalyticsDashboardIndexLazyRoute =
+  AnalyticsDashboardIndexLazyRouteImport.update({
+    id: '/analytics-dashboard/',
+    path: '/analytics-dashboard/',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./routes/analytics-dashboard/index.lazy').then((d) => d.Route),
+  )
 const AdminDashboardIndexLazyRoute = AdminDashboardIndexLazyRouteImport.update({
   id: '/admin-dashboard/',
   path: '/admin-dashboard/',
@@ -191,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
   '/admin-dashboard/': typeof AdminDashboardIndexLazyRoute
+  '/analytics-dashboard/': typeof AnalyticsDashboardIndexLazyRoute
   '/attendance/': typeof AttendanceIndexLazyRoute
   '/audit-trail/': typeof AuditTrailIndexLazyRoute
   '/camp-dashboard/': typeof CampDashboardIndexLazyRoute
@@ -216,6 +228,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginIndexRoute
   '/about': typeof AboutIndexLazyRoute
   '/admin-dashboard': typeof AdminDashboardIndexLazyRoute
+  '/analytics-dashboard': typeof AnalyticsDashboardIndexLazyRoute
   '/attendance': typeof AttendanceIndexLazyRoute
   '/audit-trail': typeof AuditTrailIndexLazyRoute
   '/camp-dashboard': typeof CampDashboardIndexLazyRoute
@@ -242,6 +255,7 @@ export interface FileRoutesById {
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
   '/admin-dashboard/': typeof AdminDashboardIndexLazyRoute
+  '/analytics-dashboard/': typeof AnalyticsDashboardIndexLazyRoute
   '/attendance/': typeof AttendanceIndexLazyRoute
   '/audit-trail/': typeof AuditTrailIndexLazyRoute
   '/camp-dashboard/': typeof CampDashboardIndexLazyRoute
@@ -269,6 +283,7 @@ export interface FileRouteTypes {
     | '/login/'
     | '/about/'
     | '/admin-dashboard/'
+    | '/analytics-dashboard/'
     | '/attendance/'
     | '/audit-trail/'
     | '/camp-dashboard/'
@@ -294,6 +309,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/about'
     | '/admin-dashboard'
+    | '/analytics-dashboard'
     | '/attendance'
     | '/audit-trail'
     | '/camp-dashboard'
@@ -319,6 +335,7 @@ export interface FileRouteTypes {
     | '/login/'
     | '/about/'
     | '/admin-dashboard/'
+    | '/analytics-dashboard/'
     | '/attendance/'
     | '/audit-trail/'
     | '/camp-dashboard/'
@@ -345,6 +362,7 @@ export interface RootRouteChildren {
   LoginIndexRoute: typeof LoginIndexRoute
   AboutIndexLazyRoute: typeof AboutIndexLazyRoute
   AdminDashboardIndexLazyRoute: typeof AdminDashboardIndexLazyRoute
+  AnalyticsDashboardIndexLazyRoute: typeof AnalyticsDashboardIndexLazyRoute
   AttendanceIndexLazyRoute: typeof AttendanceIndexLazyRoute
   AuditTrailIndexLazyRoute: typeof AuditTrailIndexLazyRoute
   CampDashboardIndexLazyRoute: typeof CampDashboardIndexLazyRoute
@@ -492,6 +510,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AttendanceIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/analytics-dashboard/': {
+      id: '/analytics-dashboard/'
+      path: '/analytics-dashboard'
+      fullPath: '/analytics-dashboard/'
+      preLoaderRoute: typeof AnalyticsDashboardIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin-dashboard/': {
       id: '/admin-dashboard/'
       path: '/admin-dashboard'
@@ -537,6 +562,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginIndexRoute: LoginIndexRoute,
   AboutIndexLazyRoute: AboutIndexLazyRoute,
   AdminDashboardIndexLazyRoute: AdminDashboardIndexLazyRoute,
+  AnalyticsDashboardIndexLazyRoute: AnalyticsDashboardIndexLazyRoute,
   AttendanceIndexLazyRoute: AttendanceIndexLazyRoute,
   AuditTrailIndexLazyRoute: AuditTrailIndexLazyRoute,
   CampDashboardIndexLazyRoute: CampDashboardIndexLazyRoute,

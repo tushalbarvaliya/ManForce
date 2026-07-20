@@ -93,6 +93,12 @@ export const navSections: NavSection[] = [
 		],
 	},
 	{
+		label: "Reporting & Analytics",
+		items: [
+			{ label: "Analytics Dashboard", to: "/analytics-dashboard", icon: LayoutDashboard },
+		],
+	},
+	{
 		label: "Support & Administration",
 		items: [
 			{ label: "Admin Dashboard", to: "/admin-dashboard", icon: LayoutDashboard },
