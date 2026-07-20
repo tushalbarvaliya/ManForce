@@ -2,7 +2,7 @@ const AdminDashboardCards = () => {
   return (
     <div className="flex flex-wrap gap-2">
         {systemMetrics.map((item)=>(
-            <div className="bg-white dark:bg-muted/60 flex-1 border border-black dark:border-white shadow-sm py-4 space-y-2 px-2 rounded-xl min-w-40" key={item.title}>
+            <div className="bg-white dark:bg-muted/60 flex-1 shadow-md border py-4 space-y-2 px-2 rounded-xl min-w-40" key={item.title}>
                 <h1 className="text-3xl font-mono">{item.value}</h1>
                 <p className="text-sm font-mono">{item.title}</p>
                 <p className="text-xs">{item.description}</p>
