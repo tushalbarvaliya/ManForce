@@ -54,6 +54,16 @@ export const navSections: NavSection[] = [
 		],
 	},
 	{
+		label: "Accommodation / Camp",
+		items: [
+			{
+				label: "Camp Dashboard",
+				to: "/camp-dashboard",
+				icon: FileText,
+			},
+		],
+	},
+	{
 		label: "Workforce",
 		items: [
 			{ label: "Active workforce", to: "/workforce", icon: Users },

@@ -34,6 +34,7 @@ const DocumentVerificationIndexLazyRouteImport = createFileRoute(
   '/document-verification/',
 )()
 const DashboardIndexLazyRouteImport = createFileRoute('/dashboard/')()
+const CampDashboardIndexLazyRouteImport = createFileRoute('/camp-dashboard/')()
 const AuditTrailIndexLazyRouteImport = createFileRoute('/audit-trail/')()
 const AttendanceIndexLazyRouteImport = createFileRoute('/attendance/')()
 const AboutIndexLazyRouteImport = createFileRoute('/about/')()
@@ -132,6 +133,13 @@ const DashboardIndexLazyRoute = DashboardIndexLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/dashboard/index.lazy').then((d) => d.Route),
 )
+const CampDashboardIndexLazyRoute = CampDashboardIndexLazyRouteImport.update({
+  id: '/camp-dashboard/',
+  path: '/camp-dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/camp-dashboard/index.lazy').then((d) => d.Route),
+)
 const AuditTrailIndexLazyRoute = AuditTrailIndexLazyRouteImport.update({
   id: '/audit-trail/',
   path: '/audit-trail/',
@@ -175,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/about/': typeof AboutIndexLazyRoute
   '/attendance/': typeof AttendanceIndexLazyRoute
   '/audit-trail/': typeof AuditTrailIndexLazyRoute
+  '/camp-dashboard/': typeof CampDashboardIndexLazyRoute
   '/dashboard/': typeof DashboardIndexLazyRoute
   '/document-verification/': typeof DocumentVerificationIndexLazyRoute
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
@@ -198,6 +207,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutIndexLazyRoute
   '/attendance': typeof AttendanceIndexLazyRoute
   '/audit-trail': typeof AuditTrailIndexLazyRoute
+  '/camp-dashboard': typeof CampDashboardIndexLazyRoute
   '/dashboard': typeof DashboardIndexLazyRoute
   '/document-verification': typeof DocumentVerificationIndexLazyRoute
   '/forgot-password': typeof ForgotPasswordIndexLazyRoute
@@ -222,6 +232,7 @@ export interface FileRoutesById {
   '/about/': typeof AboutIndexLazyRoute
   '/attendance/': typeof AttendanceIndexLazyRoute
   '/audit-trail/': typeof AuditTrailIndexLazyRoute
+  '/camp-dashboard/': typeof CampDashboardIndexLazyRoute
   '/dashboard/': typeof DashboardIndexLazyRoute
   '/document-verification/': typeof DocumentVerificationIndexLazyRoute
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/attendance/'
     | '/audit-trail/'
+    | '/camp-dashboard/'
     | '/dashboard/'
     | '/document-verification/'
     | '/forgot-password/'
@@ -270,6 +282,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/attendance'
     | '/audit-trail'
+    | '/camp-dashboard'
     | '/dashboard'
     | '/document-verification'
     | '/forgot-password'
@@ -293,6 +306,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/attendance/'
     | '/audit-trail/'
+    | '/camp-dashboard/'
     | '/dashboard/'
     | '/document-verification/'
     | '/forgot-password/'
@@ -317,6 +331,7 @@ export interface RootRouteChildren {
   AboutIndexLazyRoute: typeof AboutIndexLazyRoute
   AttendanceIndexLazyRoute: typeof AttendanceIndexLazyRoute
   AuditTrailIndexLazyRoute: typeof AuditTrailIndexLazyRoute
+  CampDashboardIndexLazyRoute: typeof CampDashboardIndexLazyRoute
   DashboardIndexLazyRoute: typeof DashboardIndexLazyRoute
   DocumentVerificationIndexLazyRoute: typeof DocumentVerificationIndexLazyRoute
   ForgotPasswordIndexLazyRoute: typeof ForgotPasswordIndexLazyRoute
@@ -440,6 +455,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/camp-dashboard/': {
+      id: '/camp-dashboard/'
+      path: '/camp-dashboard'
+      fullPath: '/camp-dashboard/'
+      preLoaderRoute: typeof CampDashboardIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/audit-trail/': {
       id: '/audit-trail/'
       path: '/audit-trail'
@@ -493,6 +515,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutIndexLazyRoute: AboutIndexLazyRoute,
   AttendanceIndexLazyRoute: AttendanceIndexLazyRoute,
   AuditTrailIndexLazyRoute: AuditTrailIndexLazyRoute,
+  CampDashboardIndexLazyRoute: CampDashboardIndexLazyRoute,
   DashboardIndexLazyRoute: DashboardIndexLazyRoute,
   DocumentVerificationIndexLazyRoute: DocumentVerificationIndexLazyRoute,
   ForgotPasswordIndexLazyRoute: ForgotPasswordIndexLazyRoute,
