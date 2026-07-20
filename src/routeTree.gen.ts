@@ -37,8 +37,8 @@ const DashboardIndexLazyRouteImport = createFileRoute('/dashboard/')()
 const CampDashboardIndexLazyRouteImport = createFileRoute('/camp-dashboard/')()
 const AuditTrailIndexLazyRouteImport = createFileRoute('/audit-trail/')()
 const AttendanceIndexLazyRouteImport = createFileRoute('/attendance/')()
-const AdminDashbaordIndexLazyRouteImport =
-  createFileRoute('/admin-dashbaord/')()
+const AdminDashboardIndexLazyRouteImport =
+  createFileRoute('/admin-dashboard/')()
 const AboutIndexLazyRouteImport = createFileRoute('/about/')()
 const PostsPostIdLazyRouteImport = createFileRoute('/posts/$postId')()
 
@@ -156,12 +156,12 @@ const AttendanceIndexLazyRoute = AttendanceIndexLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/attendance/index.lazy').then((d) => d.Route),
 )
-const AdminDashbaordIndexLazyRoute = AdminDashbaordIndexLazyRouteImport.update({
-  id: '/admin-dashbaord/',
-  path: '/admin-dashbaord/',
+const AdminDashboardIndexLazyRoute = AdminDashboardIndexLazyRouteImport.update({
+  id: '/admin-dashboard/',
+  path: '/admin-dashboard/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/admin-dashbaord/index.lazy').then((d) => d.Route),
+  import('./routes/admin-dashboard/index.lazy').then((d) => d.Route),
 )
 const AboutIndexLazyRoute = AboutIndexLazyRouteImport.update({
   id: '/about/',
@@ -190,7 +190,7 @@ export interface FileRoutesByFullPath {
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
-  '/admin-dashbaord/': typeof AdminDashbaordIndexLazyRoute
+  '/admin-dashboard/': typeof AdminDashboardIndexLazyRoute
   '/attendance/': typeof AttendanceIndexLazyRoute
   '/audit-trail/': typeof AuditTrailIndexLazyRoute
   '/camp-dashboard/': typeof CampDashboardIndexLazyRoute
@@ -215,7 +215,7 @@ export interface FileRoutesByTo {
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login': typeof LoginIndexRoute
   '/about': typeof AboutIndexLazyRoute
-  '/admin-dashbaord': typeof AdminDashbaordIndexLazyRoute
+  '/admin-dashboard': typeof AdminDashboardIndexLazyRoute
   '/attendance': typeof AttendanceIndexLazyRoute
   '/audit-trail': typeof AuditTrailIndexLazyRoute
   '/camp-dashboard': typeof CampDashboardIndexLazyRoute
@@ -241,7 +241,7 @@ export interface FileRoutesById {
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
-  '/admin-dashbaord/': typeof AdminDashbaordIndexLazyRoute
+  '/admin-dashboard/': typeof AdminDashboardIndexLazyRoute
   '/attendance/': typeof AttendanceIndexLazyRoute
   '/audit-trail/': typeof AuditTrailIndexLazyRoute
   '/camp-dashboard/': typeof CampDashboardIndexLazyRoute
@@ -268,7 +268,7 @@ export interface FileRouteTypes {
     | '/posts/$postId'
     | '/login/'
     | '/about/'
-    | '/admin-dashbaord/'
+    | '/admin-dashboard/'
     | '/attendance/'
     | '/audit-trail/'
     | '/camp-dashboard/'
@@ -293,7 +293,7 @@ export interface FileRouteTypes {
     | '/posts/$postId'
     | '/login'
     | '/about'
-    | '/admin-dashbaord'
+    | '/admin-dashboard'
     | '/attendance'
     | '/audit-trail'
     | '/camp-dashboard'
@@ -318,7 +318,7 @@ export interface FileRouteTypes {
     | '/posts/$postId'
     | '/login/'
     | '/about/'
-    | '/admin-dashbaord/'
+    | '/admin-dashboard/'
     | '/attendance/'
     | '/audit-trail/'
     | '/camp-dashboard/'
@@ -344,7 +344,7 @@ export interface RootRouteChildren {
   PostsPostIdLazyRoute: typeof PostsPostIdLazyRoute
   LoginIndexRoute: typeof LoginIndexRoute
   AboutIndexLazyRoute: typeof AboutIndexLazyRoute
-  AdminDashbaordIndexLazyRoute: typeof AdminDashbaordIndexLazyRoute
+  AdminDashboardIndexLazyRoute: typeof AdminDashboardIndexLazyRoute
   AttendanceIndexLazyRoute: typeof AttendanceIndexLazyRoute
   AuditTrailIndexLazyRoute: typeof AuditTrailIndexLazyRoute
   CampDashboardIndexLazyRoute: typeof CampDashboardIndexLazyRoute
@@ -492,11 +492,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AttendanceIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin-dashbaord/': {
-      id: '/admin-dashbaord/'
-      path: '/admin-dashbaord'
-      fullPath: '/admin-dashbaord/'
-      preLoaderRoute: typeof AdminDashbaordIndexLazyRouteImport
+    '/admin-dashboard/': {
+      id: '/admin-dashboard/'
+      path: '/admin-dashboard'
+      fullPath: '/admin-dashboard/'
+      preLoaderRoute: typeof AdminDashboardIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about/': {
@@ -536,7 +536,7 @@ const rootRouteChildren: RootRouteChildren = {
   PostsPostIdLazyRoute: PostsPostIdLazyRoute,
   LoginIndexRoute: LoginIndexRoute,
   AboutIndexLazyRoute: AboutIndexLazyRoute,
-  AdminDashbaordIndexLazyRoute: AdminDashbaordIndexLazyRoute,
+  AdminDashboardIndexLazyRoute: AdminDashboardIndexLazyRoute,
   AttendanceIndexLazyRoute: AttendanceIndexLazyRoute,
   AuditTrailIndexLazyRoute: AuditTrailIndexLazyRoute,
   CampDashboardIndexLazyRoute: CampDashboardIndexLazyRoute,

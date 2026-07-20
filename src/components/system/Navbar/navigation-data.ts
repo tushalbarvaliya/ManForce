@@ -95,7 +95,7 @@ export const navSections: NavSection[] = [
 	{
 		label: "Support & Administration",
 		items: [
-			{ label: "Admin Dashbaord", to: "/admin-dashbaord", icon: LayoutDashboard },
+			{ label: "Admin Dashboard", to: "/admin-dashboard", icon: LayoutDashboard },
 			{ label: "Reports", to: "/reports", icon: BarChart3 },
 			{ label: "Notification", to: "/notifications", icon: Bell },
 			{ label: "Documents", to: "/documents", icon: Folder },
