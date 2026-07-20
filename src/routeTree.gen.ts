@@ -33,6 +33,7 @@ const ForgotPasswordIndexLazyRouteImport =
 const DocumentVerificationIndexLazyRouteImport = createFileRoute(
   '/document-verification/',
 )()
+const DashboardIndexLazyRouteImport = createFileRoute('/dashboard/')()
 const AuditTrailIndexLazyRouteImport = createFileRoute('/audit-trail/')()
 const AttendanceIndexLazyRouteImport = createFileRoute('/attendance/')()
 const AboutIndexLazyRouteImport = createFileRoute('/about/')()
@@ -124,6 +125,13 @@ const DocumentVerificationIndexLazyRoute =
   } as any).lazy(() =>
     import('./routes/document-verification/index.lazy').then((d) => d.Route),
   )
+const DashboardIndexLazyRoute = DashboardIndexLazyRouteImport.update({
+  id: '/dashboard/',
+  path: '/dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/dashboard/index.lazy').then((d) => d.Route),
+)
 const AuditTrailIndexLazyRoute = AuditTrailIndexLazyRouteImport.update({
   id: '/audit-trail/',
   path: '/audit-trail/',
@@ -167,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/about/': typeof AboutIndexLazyRoute
   '/attendance/': typeof AttendanceIndexLazyRoute
   '/audit-trail/': typeof AuditTrailIndexLazyRoute
+  '/dashboard/': typeof DashboardIndexLazyRoute
   '/document-verification/': typeof DocumentVerificationIndexLazyRoute
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
@@ -189,6 +198,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutIndexLazyRoute
   '/attendance': typeof AttendanceIndexLazyRoute
   '/audit-trail': typeof AuditTrailIndexLazyRoute
+  '/dashboard': typeof DashboardIndexLazyRoute
   '/document-verification': typeof DocumentVerificationIndexLazyRoute
   '/forgot-password': typeof ForgotPasswordIndexLazyRoute
   '/form': typeof FormIndexLazyRoute
@@ -212,6 +222,7 @@ export interface FileRoutesById {
   '/about/': typeof AboutIndexLazyRoute
   '/attendance/': typeof AttendanceIndexLazyRoute
   '/audit-trail/': typeof AuditTrailIndexLazyRoute
+  '/dashboard/': typeof DashboardIndexLazyRoute
   '/document-verification/': typeof DocumentVerificationIndexLazyRoute
   '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
@@ -236,6 +247,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/attendance/'
     | '/audit-trail/'
+    | '/dashboard/'
     | '/document-verification/'
     | '/forgot-password/'
     | '/form/'
@@ -258,6 +270,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/attendance'
     | '/audit-trail'
+    | '/dashboard'
     | '/document-verification'
     | '/forgot-password'
     | '/form'
@@ -280,6 +293,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/attendance/'
     | '/audit-trail/'
+    | '/dashboard/'
     | '/document-verification/'
     | '/forgot-password/'
     | '/form/'
@@ -303,6 +317,7 @@ export interface RootRouteChildren {
   AboutIndexLazyRoute: typeof AboutIndexLazyRoute
   AttendanceIndexLazyRoute: typeof AttendanceIndexLazyRoute
   AuditTrailIndexLazyRoute: typeof AuditTrailIndexLazyRoute
+  DashboardIndexLazyRoute: typeof DashboardIndexLazyRoute
   DocumentVerificationIndexLazyRoute: typeof DocumentVerificationIndexLazyRoute
   ForgotPasswordIndexLazyRoute: typeof ForgotPasswordIndexLazyRoute
   FormIndexLazyRoute: typeof FormIndexLazyRoute
@@ -418,6 +433,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocumentVerificationIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/dashboard'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/audit-trail/': {
       id: '/audit-trail/'
       path: '/audit-trail'
@@ -471,6 +493,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutIndexLazyRoute: AboutIndexLazyRoute,
   AttendanceIndexLazyRoute: AttendanceIndexLazyRoute,
   AuditTrailIndexLazyRoute: AuditTrailIndexLazyRoute,
+  DashboardIndexLazyRoute: DashboardIndexLazyRoute,
   DocumentVerificationIndexLazyRoute: DocumentVerificationIndexLazyRoute,
   ForgotPasswordIndexLazyRoute: ForgotPasswordIndexLazyRoute,
   FormIndexLazyRoute: FormIndexLazyRoute,
