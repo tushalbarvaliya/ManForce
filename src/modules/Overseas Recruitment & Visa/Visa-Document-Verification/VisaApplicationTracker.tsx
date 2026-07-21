@@ -1,3 +1,5 @@
+import { Eye } from "lucide-react";
+
 import { SectionTitle } from "@/components/system/SectionTitle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,7 +11,8 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { Eye } from "lucide-react";
+import { useAppDispatch } from "@/store/store";
+import { setVisaDocumentViewVisibility } from "./store/visa-document-slice";
 
 type DocumentStatus = {
 	hrCode: string;
@@ -121,6 +124,8 @@ const documentStatusData: DocumentStatus[] = [
 ];
 
 const DocumentStatusMatrixTable = () => {
+	const dispatch = useAppDispatch();
+	const onButtonClick = () => dispatch(setVisaDocumentViewVisibility(true));
 	return (
 		<>
 			<SectionTitle>Document Status Matrix</SectionTitle>
@@ -150,7 +155,9 @@ const DocumentStatusMatrixTable = () => {
 									<TableHead>Medical</TableHead>
 									<TableHead>Overall</TableHead>
 									<TableHead>Verified By</TableHead>
-									<TableHead className="sticky right-0 bg-background">Action</TableHead>
+									<TableHead className="sticky right-0 bg-background">
+										Action
+									</TableHead>
 								</TableRow>
 							</TableHeader>
 
@@ -178,11 +185,11 @@ const DocumentStatusMatrixTable = () => {
 										<TableCell>{employee.medical}</TableCell>
 										<TableCell>{employee.overall}</TableCell>
 										<TableCell>{employee.verifiedBy}</TableCell>
-										<TableCell>
-                                            <Button>
-                                                <Eye/>
-                                            </Button>
-                                        </TableCell>
+										<TableCell className="sticky right-0 bg-background">
+											<Button onClick={() => onButtonClick()}>
+												<Eye />
+											</Button>
+										</TableCell>
 									</TableRow>
 								))}
 							</TableBody>
