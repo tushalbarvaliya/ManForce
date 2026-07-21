@@ -1,9 +1,11 @@
 import PageTitle from "@/components/system/PageTitle"
+import SummaryCards from "./SummaryCards"
 
 const VisaProcessingTracker = () => {
   return (
-    <main>
+    <main className="space-y-4">
       <PageTitle MainTitle="Immigration & Travel Management" subTitle="Visa Processing Tracker"/>
+      <SummaryCards/>
     </main>
   )
 }
