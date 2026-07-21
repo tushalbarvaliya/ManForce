@@ -1,6 +1,7 @@
 import PageTitle from "@/components/system/PageTitle";
 import SearchFilterCard from "./SearchFilterCard";
 import SummaryCards from "./SummaryCards";
+import { TicketAndTravelTable } from "./TicketAndTravelTable";
 import { VisaTrackingTable } from "./VisaTrackingTable";
 
 const VisaProcessingTracker = () => {
@@ -13,6 +14,7 @@ const VisaProcessingTracker = () => {
 			<SummaryCards />
 			<SearchFilterCard />
 			<VisaTrackingTable />
+			<TicketAndTravelTable />
 		</main>
 	);
 };
