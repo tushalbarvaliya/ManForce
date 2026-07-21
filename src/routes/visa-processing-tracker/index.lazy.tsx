@@ -1,9 +1,7 @@
-import { createLazyFileRoute } from '@tanstack/react-router'
+import { createLazyFileRoute } from "@tanstack/react-router";
 
-export const Route = createLazyFileRoute('/visa-processing-tracker/')({
-  component: RouteComponent,
-})
+import VisaProcessingTracker from "@/modules/Overseas Recruitment & Visa/Visa-Processing-Tracker/VIsaProcessingTracker";
 
-function RouteComponent() {
-  return <div>Hello "/visa-processing-tracker/"!</div>
-}
+export const Route = createLazyFileRoute("/visa-processing-tracker/")({
+	component: VisaProcessingTracker,
+});
