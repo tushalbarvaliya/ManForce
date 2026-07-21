@@ -15,6 +15,7 @@ import {
 	Receipt,
 	Settings,
 	ShieldPlus,
+	TicketsPlane,
 	Truck,
 	UserPlus,
 	UserSearch,
@@ -50,6 +51,16 @@ export const navSections: NavSection[] = [
 				label: "Document Verification",
 				to: "/document-verification",
 				icon: FileText,
+			},
+		],
+	},
+	{
+		label: "Overseas Recruitment & Visa",
+		items: [
+			{
+				label: "Visa Dashboard",
+				to: "/visa-dashboard",
+				icon: TicketsPlane,
 			},
 		],
 	},

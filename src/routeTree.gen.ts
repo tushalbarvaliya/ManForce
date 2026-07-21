@@ -16,6 +16,7 @@ import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as DocumentVerificationIdRouteImport } from './routes/document-verification/$id'
 
 const WorkersIndexLazyRouteImport = createFileRoute('/workers/')()
+const VisaDashboardIndexLazyRouteImport = createFileRoute('/visa-dashboard/')()
 const SignupIndexLazyRouteImport = createFileRoute('/signup/')()
 const SettingsIndexLazyRouteImport = createFileRoute('/settings/')()
 const RecruitmentIndexLazyRouteImport = createFileRoute('/recruitment/')()
@@ -55,6 +56,13 @@ const WorkersIndexLazyRoute = WorkersIndexLazyRouteImport.update({
   path: '/workers/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/workers/index.lazy').then((d) => d.Route))
+const VisaDashboardIndexLazyRoute = VisaDashboardIndexLazyRouteImport.update({
+  id: '/visa-dashboard/',
+  path: '/visa-dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/visa-dashboard/index.lazy').then((d) => d.Route),
+)
 const SignupIndexLazyRoute = SignupIndexLazyRouteImport.update({
   id: '/signup/',
   path: '/signup/',
@@ -219,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/recruitment/': typeof RecruitmentIndexLazyRoute
   '/settings/': typeof SettingsIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
+  '/visa-dashboard/': typeof VisaDashboardIndexLazyRoute
   '/workers/': typeof WorkersIndexLazyRoute
 }
 export interface FileRoutesByTo {
@@ -245,6 +254,7 @@ export interface FileRoutesByTo {
   '/recruitment': typeof RecruitmentIndexLazyRoute
   '/settings': typeof SettingsIndexLazyRoute
   '/signup': typeof SignupIndexLazyRoute
+  '/visa-dashboard': typeof VisaDashboardIndexLazyRoute
   '/workers': typeof WorkersIndexLazyRoute
 }
 export interface FileRoutesById {
@@ -272,6 +282,7 @@ export interface FileRoutesById {
   '/recruitment/': typeof RecruitmentIndexLazyRoute
   '/settings/': typeof SettingsIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
+  '/visa-dashboard/': typeof VisaDashboardIndexLazyRoute
   '/workers/': typeof WorkersIndexLazyRoute
 }
 export interface FileRouteTypes {
@@ -300,6 +311,7 @@ export interface FileRouteTypes {
     | '/recruitment/'
     | '/settings/'
     | '/signup/'
+    | '/visa-dashboard/'
     | '/workers/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -326,6 +338,7 @@ export interface FileRouteTypes {
     | '/recruitment'
     | '/settings'
     | '/signup'
+    | '/visa-dashboard'
     | '/workers'
   id:
     | '__root__'
@@ -352,6 +365,7 @@ export interface FileRouteTypes {
     | '/recruitment/'
     | '/settings/'
     | '/signup/'
+    | '/visa-dashboard/'
     | '/workers/'
   fileRoutesById: FileRoutesById
 }
@@ -379,6 +393,7 @@ export interface RootRouteChildren {
   RecruitmentIndexLazyRoute: typeof RecruitmentIndexLazyRoute
   SettingsIndexLazyRoute: typeof SettingsIndexLazyRoute
   SignupIndexLazyRoute: typeof SignupIndexLazyRoute
+  VisaDashboardIndexLazyRoute: typeof VisaDashboardIndexLazyRoute
   WorkersIndexLazyRoute: typeof WorkersIndexLazyRoute
 }
 
@@ -396,6 +411,13 @@ declare module '@tanstack/react-router' {
       path: '/workers'
       fullPath: '/workers/'
       preLoaderRoute: typeof WorkersIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visa-dashboard/': {
+      id: '/visa-dashboard/'
+      path: '/visa-dashboard'
+      fullPath: '/visa-dashboard/'
+      preLoaderRoute: typeof VisaDashboardIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup/': {
@@ -579,6 +601,7 @@ const rootRouteChildren: RootRouteChildren = {
   RecruitmentIndexLazyRoute: RecruitmentIndexLazyRoute,
   SettingsIndexLazyRoute: SettingsIndexLazyRoute,
   SignupIndexLazyRoute: SignupIndexLazyRoute,
+  VisaDashboardIndexLazyRoute: VisaDashboardIndexLazyRoute,
   WorkersIndexLazyRoute: WorkersIndexLazyRoute,
 }
 export const routeTree = rootRouteImport
