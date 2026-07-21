@@ -1,10 +1,12 @@
 import { SectionTitle } from "@/components/system/SectionTitle"
+import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const CompanywiseCampDistribution = () => {
   return (
     <div>
         <SectionTitle>Company-wise Camp Distribution</SectionTitle>
+        <Card className="py-0">
         <Table>
             <TableHeader className="bg-muted/60">
                 <TableRow>
@@ -33,6 +35,7 @@ const CompanywiseCampDistribution = () => {
                 </TableRow>
             </TableFooter>
         </Table>
+        </Card>
     </div>
   )
 }
