@@ -21,7 +21,7 @@ type CardPropsType = {
 
 function Cards(item: CardPropsType) {
 	return (
-		<Card className="w-35">
+		<Card className="min-w-35 flex-1">
 			<CardContent className="flex justify-center flex-col items-center">
 				<h1 className="text-3xl text-secondary-foreground font-bold">
 					{item.value}
