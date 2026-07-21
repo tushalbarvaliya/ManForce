@@ -3,6 +3,7 @@ import SearchFilterCard from "./SearchFilterCard";
 import { VisaApplicationTable } from "./VisaApplicationTable";
 import VisaDashBoardCards from "./VisaCards";
 import VisaPipelineCards from "./VisaPipelineCards";
+import { QuotaManagementTable } from "./VisaQuota";
 
 const VisaDashboard = () => {
 	return (
@@ -15,6 +16,7 @@ const VisaDashboard = () => {
 			<VisaPipelineCards />
 			<SearchFilterCard />
 			<VisaApplicationTable />
+			<QuotaManagementTable/>
 		</main>
 	);
 };

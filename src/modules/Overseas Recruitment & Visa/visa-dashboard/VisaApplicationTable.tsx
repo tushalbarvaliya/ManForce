@@ -114,7 +114,7 @@ const headers = [
 
 export function VisaApplicationTable() {
 	return (
-		<Card className="py-0">
+		<Card className="py-0 rounded">
 			<Table>
 				<TableHeader className="bg-muted/60">
 					<TableRow>
