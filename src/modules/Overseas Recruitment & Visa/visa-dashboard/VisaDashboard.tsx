@@ -1,5 +1,6 @@
 import PageTitle from "@/components/system/PageTitle";
 import SearchFilterCard from "./SearchFilterCard";
+import { VisaApplicationTable } from "./VisaApplicationTable";
 import VisaDashBoardCards from "./VisaCards";
 import VisaPipelineCards from "./VisaPipelineCards";
 
@@ -13,6 +14,7 @@ const VisaDashboard = () => {
 			<VisaDashBoardCards />
 			<VisaPipelineCards />
 			<SearchFilterCard />
+			<VisaApplicationTable />
 		</main>
 	);
 };
