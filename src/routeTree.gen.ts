@@ -14,8 +14,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as DocumentVerificationIdRouteImport } from './routes/document-verification/$id'
+import { Route as VisaDocumentVerificationIndexLaxyRouteImport } from './routes/visa-document-verification/index.laxy'
 
 const WorkersIndexLazyRouteImport = createFileRoute('/workers/')()
+const VisaProcessingTrackerIndexLazyRouteImport = createFileRoute(
+  '/visa-processing-tracker/',
+)()
 const VisaDashboardIndexLazyRouteImport = createFileRoute('/visa-dashboard/')()
 const SignupIndexLazyRouteImport = createFileRoute('/signup/')()
 const SettingsIndexLazyRouteImport = createFileRoute('/settings/')()
@@ -56,6 +60,14 @@ const WorkersIndexLazyRoute = WorkersIndexLazyRouteImport.update({
   path: '/workers/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/workers/index.lazy').then((d) => d.Route))
+const VisaProcessingTrackerIndexLazyRoute =
+  VisaProcessingTrackerIndexLazyRouteImport.update({
+    id: '/visa-processing-tracker/',
+    path: '/visa-processing-tracker/',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./routes/visa-processing-tracker/index.lazy').then((d) => d.Route),
+  )
 const VisaDashboardIndexLazyRoute = VisaDashboardIndexLazyRouteImport.update({
   id: '/visa-dashboard/',
   path: '/visa-dashboard/',
@@ -202,6 +214,12 @@ const DocumentVerificationIdRoute = DocumentVerificationIdRouteImport.update({
   path: '/document-verification/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VisaDocumentVerificationIndexLaxyRoute =
+  VisaDocumentVerificationIndexLaxyRouteImport.update({
+    id: '/visa-document-verification/index/laxy',
+    path: '/visa-document-verification/index/laxy',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -228,7 +246,9 @@ export interface FileRoutesByFullPath {
   '/settings/': typeof SettingsIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
   '/visa-dashboard/': typeof VisaDashboardIndexLazyRoute
+  '/visa-processing-tracker/': typeof VisaProcessingTrackerIndexLazyRoute
   '/workers/': typeof WorkersIndexLazyRoute
+  '/visa-document-verification/index/laxy': typeof VisaDocumentVerificationIndexLaxyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -255,7 +275,9 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsIndexLazyRoute
   '/signup': typeof SignupIndexLazyRoute
   '/visa-dashboard': typeof VisaDashboardIndexLazyRoute
+  '/visa-processing-tracker': typeof VisaProcessingTrackerIndexLazyRoute
   '/workers': typeof WorkersIndexLazyRoute
+  '/visa-document-verification/index/laxy': typeof VisaDocumentVerificationIndexLaxyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -283,7 +305,9 @@ export interface FileRoutesById {
   '/settings/': typeof SettingsIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
   '/visa-dashboard/': typeof VisaDashboardIndexLazyRoute
+  '/visa-processing-tracker/': typeof VisaProcessingTrackerIndexLazyRoute
   '/workers/': typeof WorkersIndexLazyRoute
+  '/visa-document-verification/index/laxy': typeof VisaDocumentVerificationIndexLaxyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -312,7 +336,9 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/signup/'
     | '/visa-dashboard/'
+    | '/visa-processing-tracker/'
     | '/workers/'
+    | '/visa-document-verification/index/laxy'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -339,7 +365,9 @@ export interface FileRouteTypes {
     | '/settings'
     | '/signup'
     | '/visa-dashboard'
+    | '/visa-processing-tracker'
     | '/workers'
+    | '/visa-document-verification/index/laxy'
   id:
     | '__root__'
     | '/'
@@ -366,7 +394,9 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/signup/'
     | '/visa-dashboard/'
+    | '/visa-processing-tracker/'
     | '/workers/'
+    | '/visa-document-verification/index/laxy'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -394,7 +424,9 @@ export interface RootRouteChildren {
   SettingsIndexLazyRoute: typeof SettingsIndexLazyRoute
   SignupIndexLazyRoute: typeof SignupIndexLazyRoute
   VisaDashboardIndexLazyRoute: typeof VisaDashboardIndexLazyRoute
+  VisaProcessingTrackerIndexLazyRoute: typeof VisaProcessingTrackerIndexLazyRoute
   WorkersIndexLazyRoute: typeof WorkersIndexLazyRoute
+  VisaDocumentVerificationIndexLaxyRoute: typeof VisaDocumentVerificationIndexLaxyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -411,6 +443,13 @@ declare module '@tanstack/react-router' {
       path: '/workers'
       fullPath: '/workers/'
       preLoaderRoute: typeof WorkersIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visa-processing-tracker/': {
+      id: '/visa-processing-tracker/'
+      path: '/visa-processing-tracker'
+      fullPath: '/visa-processing-tracker/'
+      preLoaderRoute: typeof VisaProcessingTrackerIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/visa-dashboard/': {
@@ -574,6 +613,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocumentVerificationIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/visa-document-verification/index/laxy': {
+      id: '/visa-document-verification/index/laxy'
+      path: '/visa-document-verification/index/laxy'
+      fullPath: '/visa-document-verification/index/laxy'
+      preLoaderRoute: typeof VisaDocumentVerificationIndexLaxyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -602,7 +648,10 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsIndexLazyRoute: SettingsIndexLazyRoute,
   SignupIndexLazyRoute: SignupIndexLazyRoute,
   VisaDashboardIndexLazyRoute: VisaDashboardIndexLazyRoute,
+  VisaProcessingTrackerIndexLazyRoute: VisaProcessingTrackerIndexLazyRoute,
   WorkersIndexLazyRoute: WorkersIndexLazyRoute,
+  VisaDocumentVerificationIndexLaxyRoute:
+    VisaDocumentVerificationIndexLaxyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
