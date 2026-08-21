@@ -1,5 +1,5 @@
 # react-ts
-tewt code
+test code
 # Branches
 This repository consists of 4 branches:
 
