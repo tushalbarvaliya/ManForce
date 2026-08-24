@@ -13,13 +13,42 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
+import { Route as DocumentVerificationIdRouteImport } from './routes/document-verification/$id'
 
+const WorkersIndexLazyRouteImport = createFileRoute('/workers/')()
+const VisaProcessingTrackerIndexLazyRouteImport = createFileRoute(
+  '/visa-processing-tracker/',
+)()
+const VisaDocumentVerificationIndexLazyRouteImport = createFileRoute(
+  '/visa-document-verification/',
+)()
+const VisaDashboardIndexLazyRouteImport = createFileRoute('/visa-dashboard/')()
 const SignupIndexLazyRouteImport = createFileRoute('/signup/')()
+const SettingsIndexLazyRouteImport = createFileRoute('/settings/')()
+const RecruitmentIndexLazyRouteImport = createFileRoute('/recruitment/')()
 const PostsIndexLazyRouteImport = createFileRoute('/posts/')()
+const NotificationsIndexLazyRouteImport = createFileRoute('/notifications/')()
+const MobilizationIndexLazyRouteImport = createFileRoute('/mobilization/')()
+const MfaIndexLazyRouteImport = createFileRoute('/mfa/')()
+const LeaveIndexLazyRouteImport = createFileRoute('/leave/')()
 const InternationalizationIndexLazyRouteImport = createFileRoute(
   '/internationalization/',
 )()
 const FormIndexLazyRouteImport = createFileRoute('/form/')()
+const ForgotPasswordIndexLazyRouteImport =
+  createFileRoute('/forgot-password/')()
+const DocumentVerificationIndexLazyRouteImport = createFileRoute(
+  '/document-verification/',
+)()
+const DashboardIndexLazyRouteImport = createFileRoute('/dashboard/')()
+const CampDashboardIndexLazyRouteImport = createFileRoute('/camp-dashboard/')()
+const AuditTrailIndexLazyRouteImport = createFileRoute('/audit-trail/')()
+const AttendanceIndexLazyRouteImport = createFileRoute('/attendance/')()
+const AnalyticsDashboardIndexLazyRouteImport = createFileRoute(
+  '/analytics-dashboard/',
+)()
+const AdminDashboardIndexLazyRouteImport =
+  createFileRoute('/admin-dashboard/')()
 const AboutIndexLazyRouteImport = createFileRoute('/about/')()
 const PostsPostIdLazyRouteImport = createFileRoute('/posts/$postId')()
 
@@ -28,16 +57,84 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkersIndexLazyRoute = WorkersIndexLazyRouteImport.update({
+  id: '/workers/',
+  path: '/workers/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/workers/index.lazy').then((d) => d.Route))
+const VisaProcessingTrackerIndexLazyRoute =
+  VisaProcessingTrackerIndexLazyRouteImport.update({
+    id: '/visa-processing-tracker/',
+    path: '/visa-processing-tracker/',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./routes/visa-processing-tracker/index.lazy').then((d) => d.Route),
+  )
+const VisaDocumentVerificationIndexLazyRoute =
+  VisaDocumentVerificationIndexLazyRouteImport.update({
+    id: '/visa-document-verification/',
+    path: '/visa-document-verification/',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./routes/visa-document-verification/index.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const VisaDashboardIndexLazyRoute = VisaDashboardIndexLazyRouteImport.update({
+  id: '/visa-dashboard/',
+  path: '/visa-dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/visa-dashboard/index.lazy').then((d) => d.Route),
+)
 const SignupIndexLazyRoute = SignupIndexLazyRouteImport.update({
   id: '/signup/',
   path: '/signup/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/signup/index.lazy').then((d) => d.Route))
+const SettingsIndexLazyRoute = SettingsIndexLazyRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/settings/index.lazy').then((d) => d.Route),
+)
+const RecruitmentIndexLazyRoute = RecruitmentIndexLazyRouteImport.update({
+  id: '/recruitment/',
+  path: '/recruitment/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/recruitment/index.lazy').then((d) => d.Route),
+)
 const PostsIndexLazyRoute = PostsIndexLazyRouteImport.update({
   id: '/posts/',
   path: '/posts/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/posts/index.lazy').then((d) => d.Route))
+const NotificationsIndexLazyRoute = NotificationsIndexLazyRouteImport.update({
+  id: '/notifications/',
+  path: '/notifications/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/notifications/index.lazy').then((d) => d.Route),
+)
+const MobilizationIndexLazyRoute = MobilizationIndexLazyRouteImport.update({
+  id: '/mobilization/',
+  path: '/mobilization/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/mobilization/index.lazy').then((d) => d.Route),
+)
+const MfaIndexLazyRoute = MfaIndexLazyRouteImport.update({
+  id: '/mfa/',
+  path: '/mfa/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/mfa/index.lazy').then((d) => d.Route))
+const LeaveIndexLazyRoute = LeaveIndexLazyRouteImport.update({
+  id: '/leave/',
+  path: '/leave/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/leave/index.lazy').then((d) => d.Route))
 const InternationalizationIndexLazyRoute =
   InternationalizationIndexLazyRouteImport.update({
     id: '/internationalization/',
@@ -51,6 +148,64 @@ const FormIndexLazyRoute = FormIndexLazyRouteImport.update({
   path: '/form/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/form/index.lazy').then((d) => d.Route))
+const ForgotPasswordIndexLazyRoute = ForgotPasswordIndexLazyRouteImport.update({
+  id: '/forgot-password/',
+  path: '/forgot-password/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/forgot-password/index.lazy').then((d) => d.Route),
+)
+const DocumentVerificationIndexLazyRoute =
+  DocumentVerificationIndexLazyRouteImport.update({
+    id: '/document-verification/',
+    path: '/document-verification/',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./routes/document-verification/index.lazy').then((d) => d.Route),
+  )
+const DashboardIndexLazyRoute = DashboardIndexLazyRouteImport.update({
+  id: '/dashboard/',
+  path: '/dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/dashboard/index.lazy').then((d) => d.Route),
+)
+const CampDashboardIndexLazyRoute = CampDashboardIndexLazyRouteImport.update({
+  id: '/camp-dashboard/',
+  path: '/camp-dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/camp-dashboard/index.lazy').then((d) => d.Route),
+)
+const AuditTrailIndexLazyRoute = AuditTrailIndexLazyRouteImport.update({
+  id: '/audit-trail/',
+  path: '/audit-trail/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/audit-trail/index.lazy').then((d) => d.Route),
+)
+const AttendanceIndexLazyRoute = AttendanceIndexLazyRouteImport.update({
+  id: '/attendance/',
+  path: '/attendance/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/attendance/index.lazy').then((d) => d.Route),
+)
+const AnalyticsDashboardIndexLazyRoute =
+  AnalyticsDashboardIndexLazyRouteImport.update({
+    id: '/analytics-dashboard/',
+    path: '/analytics-dashboard/',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./routes/analytics-dashboard/index.lazy').then((d) => d.Route),
+  )
+const AdminDashboardIndexLazyRoute = AdminDashboardIndexLazyRouteImport.update({
+  id: '/admin-dashboard/',
+  path: '/admin-dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/admin-dashboard/index.lazy').then((d) => d.Route),
+)
 const AboutIndexLazyRoute = AboutIndexLazyRouteImport.update({
   id: '/about/',
   path: '/about/',
@@ -66,80 +221,218 @@ const PostsPostIdLazyRoute = PostsPostIdLazyRouteImport.update({
   path: '/posts/$postId',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/posts/$postId.lazy').then((d) => d.Route))
+const DocumentVerificationIdRoute = DocumentVerificationIdRouteImport.update({
+  id: '/document-verification/$id',
+  path: '/document-verification/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/document-verification/$id': typeof DocumentVerificationIdRoute
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
+  '/admin-dashboard/': typeof AdminDashboardIndexLazyRoute
+  '/analytics-dashboard/': typeof AnalyticsDashboardIndexLazyRoute
+  '/attendance/': typeof AttendanceIndexLazyRoute
+  '/audit-trail/': typeof AuditTrailIndexLazyRoute
+  '/camp-dashboard/': typeof CampDashboardIndexLazyRoute
+  '/dashboard/': typeof DashboardIndexLazyRoute
+  '/document-verification/': typeof DocumentVerificationIndexLazyRoute
+  '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
+  '/leave/': typeof LeaveIndexLazyRoute
+  '/mfa/': typeof MfaIndexLazyRoute
+  '/mobilization/': typeof MobilizationIndexLazyRoute
+  '/notifications/': typeof NotificationsIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
+  '/recruitment/': typeof RecruitmentIndexLazyRoute
+  '/settings/': typeof SettingsIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
+  '/visa-dashboard/': typeof VisaDashboardIndexLazyRoute
+  '/visa-document-verification/': typeof VisaDocumentVerificationIndexLazyRoute
+  '/visa-processing-tracker/': typeof VisaProcessingTrackerIndexLazyRoute
+  '/workers/': typeof WorkersIndexLazyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/document-verification/$id': typeof DocumentVerificationIdRoute
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login': typeof LoginIndexRoute
   '/about': typeof AboutIndexLazyRoute
+  '/admin-dashboard': typeof AdminDashboardIndexLazyRoute
+  '/analytics-dashboard': typeof AnalyticsDashboardIndexLazyRoute
+  '/attendance': typeof AttendanceIndexLazyRoute
+  '/audit-trail': typeof AuditTrailIndexLazyRoute
+  '/camp-dashboard': typeof CampDashboardIndexLazyRoute
+  '/dashboard': typeof DashboardIndexLazyRoute
+  '/document-verification': typeof DocumentVerificationIndexLazyRoute
+  '/forgot-password': typeof ForgotPasswordIndexLazyRoute
   '/form': typeof FormIndexLazyRoute
   '/internationalization': typeof InternationalizationIndexLazyRoute
+  '/leave': typeof LeaveIndexLazyRoute
+  '/mfa': typeof MfaIndexLazyRoute
+  '/mobilization': typeof MobilizationIndexLazyRoute
+  '/notifications': typeof NotificationsIndexLazyRoute
   '/posts': typeof PostsIndexLazyRoute
+  '/recruitment': typeof RecruitmentIndexLazyRoute
+  '/settings': typeof SettingsIndexLazyRoute
   '/signup': typeof SignupIndexLazyRoute
+  '/visa-dashboard': typeof VisaDashboardIndexLazyRoute
+  '/visa-document-verification': typeof VisaDocumentVerificationIndexLazyRoute
+  '/visa-processing-tracker': typeof VisaProcessingTrackerIndexLazyRoute
+  '/workers': typeof WorkersIndexLazyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/document-verification/$id': typeof DocumentVerificationIdRoute
   '/posts/$postId': typeof PostsPostIdLazyRoute
   '/login/': typeof LoginIndexRoute
   '/about/': typeof AboutIndexLazyRoute
+  '/admin-dashboard/': typeof AdminDashboardIndexLazyRoute
+  '/analytics-dashboard/': typeof AnalyticsDashboardIndexLazyRoute
+  '/attendance/': typeof AttendanceIndexLazyRoute
+  '/audit-trail/': typeof AuditTrailIndexLazyRoute
+  '/camp-dashboard/': typeof CampDashboardIndexLazyRoute
+  '/dashboard/': typeof DashboardIndexLazyRoute
+  '/document-verification/': typeof DocumentVerificationIndexLazyRoute
+  '/forgot-password/': typeof ForgotPasswordIndexLazyRoute
   '/form/': typeof FormIndexLazyRoute
   '/internationalization/': typeof InternationalizationIndexLazyRoute
+  '/leave/': typeof LeaveIndexLazyRoute
+  '/mfa/': typeof MfaIndexLazyRoute
+  '/mobilization/': typeof MobilizationIndexLazyRoute
+  '/notifications/': typeof NotificationsIndexLazyRoute
   '/posts/': typeof PostsIndexLazyRoute
+  '/recruitment/': typeof RecruitmentIndexLazyRoute
+  '/settings/': typeof SettingsIndexLazyRoute
   '/signup/': typeof SignupIndexLazyRoute
+  '/visa-dashboard/': typeof VisaDashboardIndexLazyRoute
+  '/visa-document-verification/': typeof VisaDocumentVerificationIndexLazyRoute
+  '/visa-processing-tracker/': typeof VisaProcessingTrackerIndexLazyRoute
+  '/workers/': typeof WorkersIndexLazyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/document-verification/$id'
     | '/posts/$postId'
     | '/login/'
     | '/about/'
+    | '/admin-dashboard/'
+    | '/analytics-dashboard/'
+    | '/attendance/'
+    | '/audit-trail/'
+    | '/camp-dashboard/'
+    | '/dashboard/'
+    | '/document-verification/'
+    | '/forgot-password/'
     | '/form/'
     | '/internationalization/'
+    | '/leave/'
+    | '/mfa/'
+    | '/mobilization/'
+    | '/notifications/'
     | '/posts/'
+    | '/recruitment/'
+    | '/settings/'
     | '/signup/'
+    | '/visa-dashboard/'
+    | '/visa-document-verification/'
+    | '/visa-processing-tracker/'
+    | '/workers/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/document-verification/$id'
     | '/posts/$postId'
     | '/login'
     | '/about'
+    | '/admin-dashboard'
+    | '/analytics-dashboard'
+    | '/attendance'
+    | '/audit-trail'
+    | '/camp-dashboard'
+    | '/dashboard'
+    | '/document-verification'
+    | '/forgot-password'
     | '/form'
     | '/internationalization'
+    | '/leave'
+    | '/mfa'
+    | '/mobilization'
+    | '/notifications'
     | '/posts'
+    | '/recruitment'
+    | '/settings'
     | '/signup'
+    | '/visa-dashboard'
+    | '/visa-document-verification'
+    | '/visa-processing-tracker'
+    | '/workers'
   id:
     | '__root__'
     | '/'
+    | '/document-verification/$id'
     | '/posts/$postId'
     | '/login/'
     | '/about/'
+    | '/admin-dashboard/'
+    | '/analytics-dashboard/'
+    | '/attendance/'
+    | '/audit-trail/'
+    | '/camp-dashboard/'
+    | '/dashboard/'
+    | '/document-verification/'
+    | '/forgot-password/'
     | '/form/'
     | '/internationalization/'
+    | '/leave/'
+    | '/mfa/'
+    | '/mobilization/'
+    | '/notifications/'
     | '/posts/'
+    | '/recruitment/'
+    | '/settings/'
     | '/signup/'
+    | '/visa-dashboard/'
+    | '/visa-document-verification/'
+    | '/visa-processing-tracker/'
+    | '/workers/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DocumentVerificationIdRoute: typeof DocumentVerificationIdRoute
   PostsPostIdLazyRoute: typeof PostsPostIdLazyRoute
   LoginIndexRoute: typeof LoginIndexRoute
   AboutIndexLazyRoute: typeof AboutIndexLazyRoute
+  AdminDashboardIndexLazyRoute: typeof AdminDashboardIndexLazyRoute
+  AnalyticsDashboardIndexLazyRoute: typeof AnalyticsDashboardIndexLazyRoute
+  AttendanceIndexLazyRoute: typeof AttendanceIndexLazyRoute
+  AuditTrailIndexLazyRoute: typeof AuditTrailIndexLazyRoute
+  CampDashboardIndexLazyRoute: typeof CampDashboardIndexLazyRoute
+  DashboardIndexLazyRoute: typeof DashboardIndexLazyRoute
+  DocumentVerificationIndexLazyRoute: typeof DocumentVerificationIndexLazyRoute
+  ForgotPasswordIndexLazyRoute: typeof ForgotPasswordIndexLazyRoute
   FormIndexLazyRoute: typeof FormIndexLazyRoute
   InternationalizationIndexLazyRoute: typeof InternationalizationIndexLazyRoute
+  LeaveIndexLazyRoute: typeof LeaveIndexLazyRoute
+  MfaIndexLazyRoute: typeof MfaIndexLazyRoute
+  MobilizationIndexLazyRoute: typeof MobilizationIndexLazyRoute
+  NotificationsIndexLazyRoute: typeof NotificationsIndexLazyRoute
   PostsIndexLazyRoute: typeof PostsIndexLazyRoute
+  RecruitmentIndexLazyRoute: typeof RecruitmentIndexLazyRoute
+  SettingsIndexLazyRoute: typeof SettingsIndexLazyRoute
   SignupIndexLazyRoute: typeof SignupIndexLazyRoute
+  VisaDashboardIndexLazyRoute: typeof VisaDashboardIndexLazyRoute
+  VisaDocumentVerificationIndexLazyRoute: typeof VisaDocumentVerificationIndexLazyRoute
+  VisaProcessingTrackerIndexLazyRoute: typeof VisaProcessingTrackerIndexLazyRoute
+  WorkersIndexLazyRoute: typeof WorkersIndexLazyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -151,6 +444,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workers/': {
+      id: '/workers/'
+      path: '/workers'
+      fullPath: '/workers/'
+      preLoaderRoute: typeof WorkersIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visa-processing-tracker/': {
+      id: '/visa-processing-tracker/'
+      path: '/visa-processing-tracker'
+      fullPath: '/visa-processing-tracker/'
+      preLoaderRoute: typeof VisaProcessingTrackerIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visa-document-verification/': {
+      id: '/visa-document-verification/'
+      path: '/visa-document-verification'
+      fullPath: '/visa-document-verification/'
+      preLoaderRoute: typeof VisaDocumentVerificationIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visa-dashboard/': {
+      id: '/visa-dashboard/'
+      path: '/visa-dashboard'
+      fullPath: '/visa-dashboard/'
+      preLoaderRoute: typeof VisaDashboardIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup/': {
       id: '/signup/'
       path: '/signup'
@@ -158,11 +479,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/': {
+      id: '/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recruitment/': {
+      id: '/recruitment/'
+      path: '/recruitment'
+      fullPath: '/recruitment/'
+      preLoaderRoute: typeof RecruitmentIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/posts/': {
       id: '/posts/'
       path: '/posts'
       fullPath: '/posts/'
       preLoaderRoute: typeof PostsIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications/': {
+      id: '/notifications/'
+      path: '/notifications'
+      fullPath: '/notifications/'
+      preLoaderRoute: typeof NotificationsIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mobilization/': {
+      id: '/mobilization/'
+      path: '/mobilization'
+      fullPath: '/mobilization/'
+      preLoaderRoute: typeof MobilizationIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mfa/': {
+      id: '/mfa/'
+      path: '/mfa'
+      fullPath: '/mfa/'
+      preLoaderRoute: typeof MfaIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leave/': {
+      id: '/leave/'
+      path: '/leave'
+      fullPath: '/leave/'
+      preLoaderRoute: typeof LeaveIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/internationalization/': {
@@ -177,6 +540,62 @@ declare module '@tanstack/react-router' {
       path: '/form'
       fullPath: '/form/'
       preLoaderRoute: typeof FormIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password/': {
+      id: '/forgot-password/'
+      path: '/forgot-password'
+      fullPath: '/forgot-password/'
+      preLoaderRoute: typeof ForgotPasswordIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/document-verification/': {
+      id: '/document-verification/'
+      path: '/document-verification'
+      fullPath: '/document-verification/'
+      preLoaderRoute: typeof DocumentVerificationIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/dashboard'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/camp-dashboard/': {
+      id: '/camp-dashboard/'
+      path: '/camp-dashboard'
+      fullPath: '/camp-dashboard/'
+      preLoaderRoute: typeof CampDashboardIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/audit-trail/': {
+      id: '/audit-trail/'
+      path: '/audit-trail'
+      fullPath: '/audit-trail/'
+      preLoaderRoute: typeof AuditTrailIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/attendance/': {
+      id: '/attendance/'
+      path: '/attendance'
+      fullPath: '/attendance/'
+      preLoaderRoute: typeof AttendanceIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analytics-dashboard/': {
+      id: '/analytics-dashboard/'
+      path: '/analytics-dashboard'
+      fullPath: '/analytics-dashboard/'
+      preLoaderRoute: typeof AnalyticsDashboardIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-dashboard/': {
+      id: '/admin-dashboard/'
+      path: '/admin-dashboard'
+      fullPath: '/admin-dashboard/'
+      preLoaderRoute: typeof AdminDashboardIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about/': {
@@ -200,18 +619,45 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PostsPostIdLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/document-verification/$id': {
+      id: '/document-verification/$id'
+      path: '/document-verification/$id'
+      fullPath: '/document-verification/$id'
+      preLoaderRoute: typeof DocumentVerificationIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DocumentVerificationIdRoute: DocumentVerificationIdRoute,
   PostsPostIdLazyRoute: PostsPostIdLazyRoute,
   LoginIndexRoute: LoginIndexRoute,
   AboutIndexLazyRoute: AboutIndexLazyRoute,
+  AdminDashboardIndexLazyRoute: AdminDashboardIndexLazyRoute,
+  AnalyticsDashboardIndexLazyRoute: AnalyticsDashboardIndexLazyRoute,
+  AttendanceIndexLazyRoute: AttendanceIndexLazyRoute,
+  AuditTrailIndexLazyRoute: AuditTrailIndexLazyRoute,
+  CampDashboardIndexLazyRoute: CampDashboardIndexLazyRoute,
+  DashboardIndexLazyRoute: DashboardIndexLazyRoute,
+  DocumentVerificationIndexLazyRoute: DocumentVerificationIndexLazyRoute,
+  ForgotPasswordIndexLazyRoute: ForgotPasswordIndexLazyRoute,
   FormIndexLazyRoute: FormIndexLazyRoute,
   InternationalizationIndexLazyRoute: InternationalizationIndexLazyRoute,
+  LeaveIndexLazyRoute: LeaveIndexLazyRoute,
+  MfaIndexLazyRoute: MfaIndexLazyRoute,
+  MobilizationIndexLazyRoute: MobilizationIndexLazyRoute,
+  NotificationsIndexLazyRoute: NotificationsIndexLazyRoute,
   PostsIndexLazyRoute: PostsIndexLazyRoute,
+  RecruitmentIndexLazyRoute: RecruitmentIndexLazyRoute,
+  SettingsIndexLazyRoute: SettingsIndexLazyRoute,
   SignupIndexLazyRoute: SignupIndexLazyRoute,
+  VisaDashboardIndexLazyRoute: VisaDashboardIndexLazyRoute,
+  VisaDocumentVerificationIndexLazyRoute:
+    VisaDocumentVerificationIndexLazyRoute,
+  VisaProcessingTrackerIndexLazyRoute: VisaProcessingTrackerIndexLazyRoute,
+  WorkersIndexLazyRoute: WorkersIndexLazyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

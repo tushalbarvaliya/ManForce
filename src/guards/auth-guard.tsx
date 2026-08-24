@@ -3,7 +3,7 @@ import { type PropsWithChildren, useEffect } from "react";
 import { useAppSelector } from "@/store/store";
 
 // add public routes here
-const publicRoutes = ["/login", "/signup"];
+const publicRoutes = ["/login", "/signup","/forgot-password","/mfa"];
 
 export const AuthGuard = ({ children }: PropsWithChildren) => {
 	const { token } = useAppSelector((state) => state.auth);

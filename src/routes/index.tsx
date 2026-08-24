@@ -1,6 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Index } from "@/modules/index/Index";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-	component: Index,
+	component: () => <Navigate to="/recruitment" />,
 });

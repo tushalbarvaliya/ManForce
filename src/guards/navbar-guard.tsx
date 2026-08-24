@@ -2,7 +2,7 @@ import { useLocation } from "@tanstack/react-router";
 import type { PropsWithChildren } from "react";
 
 // add routes that don't need the navbar
-const publicRoutes = ["/login", "/signup"];
+const publicRoutes = ["/login", "/signup","/forgot-password","/mfa"];
 
 export const NavbarGuard = ({ children }: PropsWithChildren) => {
 	const location = useLocation();

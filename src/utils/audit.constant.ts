@@ -1,0 +1,68 @@
+import type {  AuditLogEntry } from "@/types/audit.types";
+
+
+export const auditLogEntries: AuditLogEntry[] = [
+  {
+    id: "1",
+    timestamp: "2024-07-13T09:14:32",
+    user: "Ahmed Al-Kuwari",
+    role: "Ops Head",
+    action: "Gate 2 approved",
+    entity: "REQ-2024-041",
+    details: "Steel fixers QAFCO — QTN-MF-2024-188",
+  },
+  {
+    id: "2",
+    timestamp: "2024-07-13T08:52:11",
+    user: "Fatima Al-Sayed",
+    role: "HR Officer",
+    action: "Employee created",
+    entity: "MF-2024-0351",
+    details: "Md. Hasan — Rigger — Lusail",
+  },
+  {
+    id: "3",
+    timestamp: "2024-07-13T08:30:05",
+    user: "System",
+    role: "System",
+    action: "Document expiry alert",
+    entity: "MF-2024-0342",
+    details: "Suresh Murugan visa expires 18 Jul 2024",
+  },
+  {
+    id: "4",
+    timestamp: "2024-07-12T17:44:18",
+    user: "Ahmed Al-Kuwari",
+    role: "Ops Head",
+    action: "Gate 1 override",
+    entity: "REQ-2024-039",
+    details: "Management override — Electricians RAS Laffan · ",
+  },
+  {
+    id: "5",
+    timestamp: "2024-07-12T16:20:44",
+    user: "Nasser Al-Hamad",
+    role: "Finance",
+    action: "Invoice generated",
+    entity: "INV-2024-0120",
+    details: "Msheireb Prop · QAR 143,000 · Jun 2024",
+  },
+  {
+    id: "6",
+    timestamp: "2024-07-12T14:05:22",
+    user: "Fatima Al-Sayed",
+    role: "HR Officer",
+    action: "Leave approved",
+    entity: "MF-2024-0289",
+    details: "Bikash Tamang · Annual 14 days · 20 Jul",
+  },
+  {
+    id: "7",
+    timestamp: "2024-07-12T11:31:09",
+    user: "System",
+    role: "System",
+    action: "WPS CSV generated",
+    entity: "WPS-JUL-2024",
+    details: "1,198 employees · CBQ submission",
+  },
+];

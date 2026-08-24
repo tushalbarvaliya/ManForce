@@ -1,13 +1,16 @@
-import { Link, useLocation } from "@tanstack/react-router";
 import { Menu } from "lucide-react";
-import { NavigationData } from "@/components/system/navbar/navigation-data";
+
 import {
 	setSidebarVisibility,
 	toogleSidebarVisibility,
 } from "@/components/system/navbar/store/sidebar-slice";
 import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useAppDispatch, useAppSelector } from "@/store/store";
+import { SidebarNavLink } from "./desktop-sidebar";
+import { navSections } from "./navigation-data";
 
 const NavToggleBtn = () => {
 	const dispatch = useAppDispatch();
@@ -27,7 +30,6 @@ const NavToggleBtn = () => {
 
 export const MobileSidebar = () => {
 	const { isOpen } = useAppSelector((state) => state.sidebar);
-	const { pathname } = useLocation();
 
 	const dispatch = useAppDispatch();
 
@@ -36,34 +38,30 @@ export const MobileSidebar = () => {
 	return (
 		<Sheet open={isOpen} onOpenChange={() => onCloseHandler()}>
 			<NavToggleBtn />
-			<SheetContent side="left">
-				<nav className="grid gap-6 text-lg font-medium">
-					<Link
-						to="/"
-						onClick={() => onCloseHandler()}
-						className="flex w-[40px] items-center gap-2 text-lg font-semibold"
-					>
-						<img
-							loading="eager"
-							src="/images/sf-logo.svg"
-							alt="sf-logo"
-							className="aspect-square w-full object-contain rounded-md"
-							height={24}
-							width={24}
-						/>
-						<span className="sr-only">SF</span>
-					</Link>
-					{NavigationData.map((item) => (
-						<Link
-							key={item.title}
-							to={item.url}
-							onClick={() => onCloseHandler()}
-							className={`hover:text-foreground ${item.url === pathname ? "text-foreground" : "text-muted-foreground"}`}
-						>
-							{item.title}
-						</Link>
-					))}
-				</nav>
+			<SheetContent side="left" className="w-67.5 bg-sidebar">
+				<div className="px-4 mr-6 pt-4">
+					<img src="mflogo.png" />
+				</div>
+				<Separator className="my-0" />
+				<ScrollArea className="h-[calc(100vh-120px)] px-2.5 bg-sidebar ">
+					<nav className="flex flex-col gap-4">
+						{navSections.map((section) => (
+							<div key={section.label ?? "unlabeled"}>
+								{section.label && (
+									<div className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-wide text-sidebar-primary/80">
+										{section.label}
+									</div>
+								)}
+
+								<div className="flex flex-col gap-0.5">
+									{section.items.map((item) => (
+										<SidebarNavLink key={item.to} {...item} />
+									))}
+								</div>
+							</div>
+						))}
+					</nav>
+				</ScrollArea>{" "}
 			</SheetContent>
 		</Sheet>
 	);

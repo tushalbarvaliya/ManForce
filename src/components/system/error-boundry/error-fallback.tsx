@@ -1,4 +1,5 @@
 import type { FallbackProps } from "react-error-boundary";
+
 import { Button } from "@/components/ui/button";
 
 export function ErrorFallback({ error }: FallbackProps) {
@@ -15,7 +16,7 @@ export function ErrorFallback({ error }: FallbackProps) {
 			className="h-screen w-full flex flex-col gap-y-4 justify-center items-center"
 		>
 			<p>Something went wrong!</p>
-			<pre>{error.message}</pre>
+			<pre>{error instanceof Error ? error.message : String(error)}</pre>
 			<div className="flex gap-x-4">
 				<Button
 					onClick={() => {
